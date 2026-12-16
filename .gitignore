@@ -1,0 +1,4 @@
+.env
+storage/
+dist/
+node_modules/

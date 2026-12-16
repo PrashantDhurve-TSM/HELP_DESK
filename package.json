@@ -1,0 +1,17 @@
+{
+   "name": "stackmentalist-helpdesk",
+   "private": true,
+   "workspaces": [
+     "shared",
+     "helpdesk_be",
+     "helpdesk_fe"
+   ],
+   "scripts": {
+     "build": "npm run build --workspace=@helpdesk/shared && npm run build --workspace=server && npm run build --workspace=client",
+     "dev": "concurrently \"npm run dev --workspace=client\" \"npm run start:dev --workspace=server\"",
+     "lint": "npm run lint --workspace=server && npm run lint --workspace=client"
+   },
+   "devDependencies": {
+     "concurrently": "^10.1.0"
+   }
+}

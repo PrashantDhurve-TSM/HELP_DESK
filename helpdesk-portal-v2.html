@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Helpdesk portal, all roles</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+:root{color-scheme:light;--bg:#F6F6FB;--card:#FFFFFF;--ink:#1A1730;--muted:#5B6481;--line:#ECEAF4;--brand:#6D28D9;--hover:#5B21B6;--soft:#F3EEFF;--ok:#13713F;--okb:#E1F5E9;--warn:#94530A;--warnb:#FDF0D8;--bad:#B4232A;--badb:#FDE8E9;--info:#05658F;--infob:#E0F2FA;--sh:0 1px 2px #141b340a,0 6px 20px #141b340d}
+*{box-sizing:border-box;margin:0}body{font:14px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1120px;margin:auto;padding:32px 20px}h1{font-size:30px;font-weight:800}h2{font-size:20px;margin:40px 0 14px}p,.m{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--sh)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));align-items:start}
+.sw{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px;font-size:12px}.sw i{display:block;height:54px;border-radius:8px;margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:99px;border:1px solid transparent;font:600 13.5px inherit;font-family:inherit;background:var(--brand);color:#fff;cursor:pointer}
+.btn:hover{background:var(--hover)}.sec{background:#fff;color:var(--ink);border-color:var(--line)}.sec:hover,.ter:hover{background:var(--soft)}.ter{background:none;color:var(--brand)}
+.good{background:var(--okb);color:var(--ok)}.danger{background:var(--badb);color:var(--bad)}.good:hover{background:#cdeeda}.danger:hover{background:#fbd5d7}
+.sm{height:32px;font-size:12.5px}.lg{height:48px;font-size:15px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:s .7s linear infinite;display:inline-block}@keyframes s{to{transform:rotate(360deg)}}
+.skel{height:12px;border-radius:6px;background:linear-gradient(90deg,#E9EDF5 25%,#F6F8FC 50%,#E9EDF5 75%);background-size:200%;animation:k 1.4s infinite;margin-bottom:10px}@keyframes k{to{background-position:-200% 0}}
+.dots i{display:inline-block;width:8px;height:8px;margin:2px;border-radius:50%;background:var(--brand);animation:d 1s infinite alternate}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes d{to{opacity:.2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+progress{width:100%;height:8px;accent-color:var(--brand)}
+label{display:block;font-weight:600;font-size:12.5px}
+.in{display:block;width:100%;margin-top:5px;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}.in:disabled{background:#EEF1F7}.err{border-color:var(--bad)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}input[type=checkbox],input[type=radio]{accent-color:var(--brand);width:16px;height:16px}
+.toggle{appearance:none;width:40px;height:22px;border-radius:20px;background:#C6CDDD;position:relative;cursor:pointer}.toggle:before{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px}.toggle:checked{background:var(--brand)}.toggle:checked:before{left:21px}
+details{position:relative}summary{list-style:none}.menu{margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #141b3424;padding:6px;min-width:200px}.menu button,.menu label{display:flex;gap:8px;width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font:inherit;cursor:pointer}.menu button:hover,.menu label:hover{background:var(--soft)}
+.drop{border:2px dashed #BFC7DC;border-radius:12px;padding:22px;text-align:center}
+.b{padding:3px 10px;border-radius:8px;font-size:12px;font-weight:700;background:var(--soft);color:var(--brand)}.ok{background:var(--okb);color:var(--ok)}.warn{background:var(--warnb);color:var(--warn)}.bad{background:var(--badb);color:var(--bad)}.info{background:var(--infob);color:var(--info)}.grey{background:#ECEFF6;color:#4C5573}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;font-weight:700;font-size:12px}
+.alert{border-radius:12px;padding:12px 14px;font-weight:600;margin-bottom:10px}
+.tabs button{border:0;background:none;padding:10px 14px;font:600 13.5px inherit;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}.tabs button[aria-selected=true]{color:var(--brand);border-color:var(--brand)}
+.scroll{overflow-x:auto;padding:0}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line)}th{color:var(--muted);background:#FAFBFE;font-size:12.5px}
+.side{background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:var(--sh)}.side a{display:block;padding:10px 12px;border-radius:10px;font-weight:600;color:var(--muted)}.side a.on{background:var(--brand);color:#fff}
+dialog{margin:auto;border:0;border-radius:16px;padding:24px;max-width:380px;box-shadow:0 24px 60px #141b3440}dialog::backdrop{background:#141b3466}
+.tip{position:relative}.tip:hover:after,.tip:focus-visible:after{content:attr(data-tip);position:absolute;bottom:115%;left:0;white-space:nowrap;background:var(--ink);color:#fff;padding:5px 9px;border-radius:7px;font-size:12px}
+.tl{border-left:2px solid var(--line);padding:0 0 14px 14px}
+
+body{font-size:15px}main{margin-left:112px;transition:margin .2s}body.open main{margin-left:248px}
+#side{position:fixed;left:16px;top:16px;bottom:16px;width:76px;background:#1A1730;border-radius:28px;padding:14px 12px;display:flex;flex-direction:column;gap:8px;transition:width .2s;z-index:5;overflow:auto}
+body.open #side{width:212px}#side a,#side button{display:flex;align-items:center;gap:14px;flex:none;height:48px;padding:0 15px;border:0;border-radius:16px;background:none;color:#fff;font:600 14px Plus Jakarta Sans,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+#side a.on,#side a:hover,#side button:hover{background:#6D28D9}#side svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#side span{display:none}body.open #side span{display:inline}
+.pills{display:inline-flex;max-width:100%;overflow:auto;background:#1A1730;border-radius:99px;padding:5px;gap:4px}.pills button{border:0;border-radius:99px;padding:9px 18px;background:none;color:#fff;font:600 13px Plus Jakarta Sans,sans-serif;white-space:nowrap;cursor:pointer}.pills .on{background:#6D28D9}
+.dark{background:#1A1730;border-radius:26px;padding:16px;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-radius:16px;background:#2A2B50;margin-bottom:8px}.item.on{background:#6D28D9}
+.violet{background:linear-gradient(145deg,#7C3AED,#5B21B6);color:#fff;border-radius:22px;padding:20px}
+.tile{background:#ffffff24;border-radius:16px;padding:14px;margin-top:12px}
+.ico{width:52px;height:52px;border-radius:18px;background:#7C3AED;color:#fff;display:grid;place-items:center;font-weight:800;margin:0 auto 10px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:80px;margin-top:10px}.bars i{flex:1;border-radius:6px;background:linear-gradient(#6D28D9,#C4B5FD)}
+@media(max-width:760px){main,body.open main{margin-left:88px;padding:20px 12px}body.open #side{box-shadow:0 20px 50px #1f204055}.dark{grid-template-columns:1fr}}
+
+.card h1{font-weight:600}.card{box-shadow:0 2px 12px #1d1d360a}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.filters .in{width:auto;flex:1 1 160px;margin:0;border-radius:99px}
+.count{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:99px;background:#1A1730;color:#fff;font-size:12px}
+.status{display:inline-flex;flex-wrap:wrap;gap:6px;background:#F6F6FB;padding:8px 14px 10px;border-radius:0 0 24px 24px;margin:-16px 0 0;justify-self:center;grid-column:1/-1}
+.status button{border:0;border-radius:99px;padding:8px 16px;background:#fff;color:#1A1730;font:600 13px Plus Jakarta Sans,sans-serif;display:flex;gap:8px;align-items:center;cursor:pointer}.status .on{background:#6D28D9;color:#fff}.status .on .count{background:#fff;color:#1A1730}
+
+.top{position:sticky;top:0;z-index:20;min-height:64px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 32px;background:#ffffffd9;backdrop-filter:blur(12px);border-bottom:1px solid #ECEAF4}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#6D28D9;color:#fff;font-weight:800}
+main,body.open main{margin:0 auto;max-width:1180px;padding:40px 32px 80px}
+h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:56px 0 20px;display:flex;align-items:center;gap:10px}h2:before{content:"";width:12px;height:12px;border-radius:4px;background:#6D28D9;box-shadow:0 0 0 8px #F3EEFF;margin:0 8px}
+.card{border-color:#F0EEF6;border-radius:16px;padding:22px;box-shadow:0 1px 2px #1a17300a,0 10px 30px -18px #1a173029}.card h1{font-weight:800}
+.btn{height:42px;border-radius:11px;padding:0 20px;font-weight:700;transition:.15s}.btn.sm{height:34px;border-radius:9px;padding:0 14px}.btn.lg{height:48px}
+.btn:not(.sec,.ter,.good,.danger,:disabled){box-shadow:0 8px 18px -8px #6D28D999}.btn:hover:not(:disabled){transform:translateY(-2px)}.btn:active{transform:none}
+.in{border-radius:11px;min-height:42px}.in:focus{border-color:#6D28D9;box-shadow:0 0 0 4px #6D28D922}.b{border-radius:99px}
+#side{position:static;width:76px;height:auto;border-radius:24px}body.open #side{width:220px;box-shadow:none}
+.scale{display:grid;grid-template-columns:repeat(11,minmax(52px,1fr));gap:8px;overflow-x:auto;margin-bottom:22px;font-size:11px}.scale i{display:block;height:48px;border-radius:10px;margin-bottom:6px}
+@media(max-width:760px){main,body.open main{margin:0 auto;padding:24px 14px}}
+
+main,body.open main{margin:0 0 0 108px;max-width:1280px;padding:28px}body.open main{margin-left:252px}.top{margin-left:108px}body.open .top{margin-left:252px}
+#side{position:fixed;left:16px;top:16px;bottom:16px;height:auto;z-index:30}#side i{font-style:normal;width:22px;text-align:center;flex:none}#side a.on{background:#6D28D9}
+h2:before{display:none}h3{margin-bottom:10px}.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+main,.stack{display:flex;flex-direction:column;gap:16px}.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}.stack label{margin-bottom:4px}section .btn{margin-top:10px}
+.login{max-width:400px;margin:10vh auto}details summary{cursor:pointer}
+@media(max-width:760px){main,body.open main{margin:0;margin-left:100px;padding:16px 10px}.top,body.open .top{margin-left:100px;padding:10px}.split{grid-template-columns:1fr}}
+
+#side svg{width:22px;height:22px}.hero{background:linear-gradient(120deg,#5B21B6,#7C3AED);color:#fff;border-radius:24px;padding:34px}.hero p{color:#EDE9FE;margin:8px 0 18px}.glass{background:#ffffff26}
+.tk{display:grid;grid-template-columns:40px minmax(0,2fr) 1.3fr .8fr 1fr .7fr;gap:12px;align-items:center;background:#fff;border:1px solid #F0EEF6;border-radius:16px;padding:14px 16px;color:inherit;text-decoration:none}.tk:hover{border-color:#A78BFA}.grow b,.grow small{display:block}small{color:#6B7280}.msg{display:block;color:#B4232A}
+.pick{text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:8px}.pick:hover{border-color:#7C3AED;background:#F5F3FF}.center{text-align:center;align-items:center}.ask{border:2px solid #F59E0B}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-weight:700;font-size:12px;color:#6B7280}.steps span{border-top:6px solid #DDD6FE;border-radius:4px;padding-top:8px}.steps .on{border-color:#6D28D9;color:#1A1730}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #F0EEF6}.stars button{font-size:34px;border:0;background:none;color:#B45309;cursor:pointer}.rated{color:#B45309;font-size:24px}.code{font-size:72px;color:#6D28D9}ol{padding:10px 0 0 20px}a.av{text-decoration:none}
+@media(max-width:900px){.tk{grid-template-columns:40px minmax(0,1fr) auto}.tk>span:nth-child(n+4){display:none}}
+@media(max-width:760px){#side,body.open #side{inset:auto 8px 8px;width:auto;flex-direction:row;justify-content:space-around;padding:8px}#side button{display:none}#side span,body.open #side span{display:none}main,body.open main{margin:0;padding:16px 12px 100px}.top,body.open .top{margin:0}}
+
+#side .user{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}#side .user a{padding:0;height:auto;gap:10px}#side .user a:hover{background:none}#side .user .av{flex:none;background:#fff;color:#5B21B6}#side .user small{color:#DDD6FE}
+body.open #side .user{flex-direction:row;justify-content:space-between;background:#ffffff1f;border-radius:18px;padding:8px}#side .user .signout{padding:0 10px;height:40px}
+@media(max-width:760px){#side .user,body.open #side .user{margin:0;flex-direction:row;background:none;padding:0}#side .user a{display:none}#side .user .signout{display:flex}}
+
+.auth{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh;background:#fff}
+.auth-l{display:flex;flex-direction:column;justify-content:space-between;gap:32px;padding:48px;color:#fff;background:radial-gradient(circle at 85% 10%,#8B5CF6 0,transparent 45%),linear-gradient(150deg,#2E1065,#5B21B6 60%,#4F46E5)}
+.auth-l h1{font-size:40px;line-height:1.15;letter-spacing:-.03em;max-width:480px}.auth-l p{color:#EDE9FE;margin:14px 0 28px}.auth-l ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}.auth-l li{background:#ffffff1f;border-radius:99px;padding:8px 14px;font-weight:600;font-size:13px}
+.brand{display:flex;align-items:center;gap:12px}.brand .logo{background:#fff;color:#5B21B6}
+.demo{background:#fff;color:#1A1730;border-radius:20px;padding:20px;max-width:460px;box-shadow:0 30px 60px -20px #10052e99}.demo b{display:block;margin:4px 0 16px}
+.auth-r{display:grid;place-items:center;padding:40px 24px}.auth-box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px}.auth-box .btn{justify-content:center;width:100%}
+.ms i{display:grid;grid-template-columns:8px 8px;gap:2px}.ms u{width:8px;height:8px;background:#fff}
+.or{display:flex;align-items:center;gap:12px;color:#6B7280}.or:before,.or:after{content:"";flex:1;height:1px;background:#ECEAF4}
+@media(max-width:860px){.auth{grid-template-columns:1fr}.auth-l{padding:28px 20px}.auth-l h1{font-size:28px}.demo,.auth-l ul{display:none}.auth-r{align-content:start}}
+.demo-role{width:auto;margin:0}#side{overflow-y:auto}td .in{min-width:130px}@media(max-width:760px){#side,body.open #side{overflow-x:auto;justify-content:flex-start}}</style></head><body><div id="root"></div>
+<dialog id="confirm"><b>Cancel this ticket?</b><p>It stays in your history.</p><form method="dialog" class="row"><button class="btn sec">Keep ticket</button></form><button class="btn danger" id="yes">Cancel ticket</button></dialog>
+<dialog id="reopen"><b>Reopen ticket</b><label>Why is it not fixed?<textarea class="in" id="why" rows="3"></textarea></label><small class="msg" id="why-e"></small><div class="row"><button class="btn" id="why-ok">Reopen</button><form method="dialog"><button class="btn sec">Keep resolved</button></form></div></dialog>
+<div id="toast" role="status" hidden style="position:fixed;right:20px;bottom:20px;z-index:50;background:#1A1730;color:#fff;padding:12px 18px;border-radius:12px"></div>
+<script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',new:'M12 5v14M5 12h14',tickets:'M4 6h16M4 12h16M4 18h10',help:'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.01',flow:'M5 4h6v5H5zM13 15h6v5h-6zM8 9v8h5',profile:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-8 15-8 16 0'};
+const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
+const CATS=[['Hardware','Laptop, mouse, keyboard','Which device?|Asset tag'],['Software and licences','Install a tool, renew a licence','Software name|Reason|Who pays?'],['Accounts and access','Passwords, GitHub, VPN access','Which system?|What access?|For how long?'],['Network','Wi-Fi, VPN, office internet','Where are you?|What error do you see?'],['Email and Microsoft 365','Mailbox, lists, Teams, calendar','Which mailbox or list?'],['Joining and leaving','Joiner kit, exit checklist','Person’s name|Joining or last date'],['Security','Phishing, lost device','What happened?|When?'],['Facilities and admin','Desk, ID card, meeting room','Location|Date']];
+const NEED=['Software and licences','Accounts and access'];
+const mk=(id,title,cat,status,pri,who,up,x={})=>({id,title,cat,status,pri,who,up,desc:title+'. Details were added when the request was raised.',files:[],ev:['Request created'],notes:[],...x});
+let T=[mk(1042,'VPN not connecting','Network','Waiting on requester','High','Priya Nair',1,{files:['vpn-error.png'],ev:['Priya asked for information','Assigned to Priya Nair','Request created'],q:'Which VPN client version are you using?',notes:['A firewall change may be affecting remote connections. We are checking.']}),
+mk(1047,'Design tool licence','Software and licences','Pending approval','Medium','',2),
+mk(1051,'Replace keyboard','Hardware','In progress','Low','Rahul Shah',3),
+mk(1038,'Wi-Fi drops in meeting room','Network','Resolved','Medium','Priya Nair',4,{res:'Fixed: restarted and updated the access point.',days:1}),
+mk(1031,'Mailbox storage full','Email and Microsoft 365','Closed','Low','Priya Nair',5,{res:'Fixed: archive enabled.',days:4,stars:5}),
+mk(1019,'Admin rights on laptop','Accounts and access','Rejected','Low','',9,{reject:'Please use the software request process instead.'})];
+let seq=1052,signed=false,cat=null,tab=0,q='',fc='',sort='new',stars=0,phone='+91 98765 43210';
+const DONE=['Closed','Cancelled','Rejected'];
+const badge=s=>`<span class="b ${/Resolved/.test(s)?'ok':/Rejected|Critical/.test(s)?'bad':/Waiting|Pending|High|Reopened/.test(s)?'warn':/Closed|Cancelled|hold|Low/.test(s)?'grey':''}">● ${s}</span>`;
+const ago=n=>n?n+(n==1?' day ago':' days ago'):'Today';
+const btn=(l,a,c='')=>`<button type="button" class="btn ${c}" data-a="${a}">${l}</button>`;
+const field=(id,l,el)=>`<div><label for="${id}">${l}</label>${el}<small class="msg" id="${id}-e"></small></div>`;
+const inp=(id,l,v='')=>field(id,l,`<input class="in" id="${id}" value="${esc(v)}">`);
+const area=(id,l,p='')=>field(id,l,`<textarea class="in" id="${id}" rows="3" placeholder="${p}"></textarea>`);
+const opt=(list,v)=>list.map(([k,l])=>`<option value="${k}" ${k==v?'selected':''}>${l}</option>`).join('');
+const sel=(id,l,list,v)=>field(id,l,`<select class="in" id="${id}">${opt(list.map(x=>Array.isArray(x)?x:[x,x]),v)}</select>`);
+const card=(h,x,c='')=>`<section class="card ${c}">${h?`<h3>${h}</h3>`:''}${x}</section>`;
+const head=(h,p,a='')=>`<div class="head"><div><h1>${h}</h1><p>${p}</p></div>${a}</div>`;
+const raise='<a class="btn" href="#new">＋ New request</a>';
+const row=t=>`<a class="tk" href="#t${t.id}"><span class="av">${t.cat.slice(0,2)}</span><span class="grow"><b>${esc(t.title)}</b><small>HD-${t.id} in ${t.cat}</small></span><span>${badge(t.status)}</span><span>${badge(t.pri)}</span><span class="m">${t.who||'Not assigned yet'}</span><span class="m">${ago(t.up)}</span></a>`;
+const list=(a,empty='You have no tickets here')=>a.length?`<div class="stack">${a.map(row).join('')}</div>`:card('',`<h3>${empty}</h3><p>Raise a request and it will show up here.</p><br>${raise}`,'center');
+function results(){const f=[t=>!DONE.includes(t.status),t=>t.status=='Waiting on requester',t=>DONE.includes(t.status)][tab];const rank=['Critical','High','Medium','Low'];return list(T.filter(f).filter(t=>(!fc||t.cat==fc)&&(t.title+' HD-'+t.id).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>sort=='pri'?rank.indexOf(a.pri)-rank.indexOf(b.pri):sort=='old'?a.id-b.id:b.id-a.id),'No tickets match')}
+const ART=[['Connect to the VPN','Check your internet|Open the VPN client|Sign in with your work account and approve MFA'],['Set up MFA','Open your Microsoft security info|Add an authenticator app|Scan the code and confirm'],['Join office Wi-Fi','Pick the office network|Sign in with your work account|Accept the certificate if IT has confirmed it'],['Request software','Choose Software and licences|Give the name, reason and who pays|Wait for your manager’s approval'],['Return a device','Raise a Hardware request|Add the asset tag|Hand it to IT on the agreed date']];
+const FLOW=[['Sign in','Microsoft sign-in → profile created on first login → Home'],['Home','See counts and open tickets → act on anything waiting on you → New request or Help'],['New request: category','Choose one of 8 categories → category questions appear'],['New request: details','Title, description, impact → attach files → field checks → submit'],['Approval','Software and access requests → manager approves or rejects → comment shown if rejected'],['My tickets','Open, Waiting on me, Closed → search, filter, sort → open a ticket'],['Information request','Support asks one question → you answer once → work resumes'],['Updates and timeline','One-way updates from support → every status change recorded'],['Cancel','Any time before resolution → confirm → Cancelled'],['Resolution','Read the note → rate 1 to 5 and close, or reopen within 5 days → auto-close after 3 days'],['Help','Search articles → follow steps → raise a request if still stuck'],['Profile and errors','View Microsoft details → edit phone → page not found, no access, maintenance']];
+const V={
+home(){const open=T.filter(t=>!DONE.includes(t.status)),w=open.find(t=>t.q);return `<div class="hero"><h1>Hello Arjun, how can we help?</h1><p>Raise a request and follow every step in one place.</p><div class="row"><a class="btn sec" href="#new">New request</a><a class="btn glass" href="#help">Browse help</a></div></div>${w?`<div class="alert warn head">HD-${w.id} is waiting for your answer.<a class="btn sm" href="#t${w.id}">Answer now</a></div>`:''}<div class="grid">${[['Open',open.length],['Waiting on me',T.filter(t=>t.status=='Waiting on requester').length],['Pending approval',T.filter(t=>t.status=='Pending approval').length],['Resolved',T.filter(t=>t.status=='Resolved').length]].map(([l,n])=>card('',`<p>${l}</p><h1>${n}</h1>`)).join('')}</div><h3>My open tickets</h3>${list(open,'You have no tickets yet')}`},
+new(){if(!cat)return head('New request','Step 1 of 2: what is it about?')+`<div class="grid">${CATS.map((c,i)=>`<button class="card pick" data-a="cat:${i}"><span class="av">${c[0].slice(0,2)}</span><b>${c[0]}</b><small>${c[1]}</small></button>`).join('')}</div>`;const c=CATS[cat-1];return head(c[0],'Step 2 of 2: add the details.',btn('Change category','cat:-1','sec'))+(NEED.includes(c[0])?'<div class="alert info">Your manager must approve this before work starts.</div>':'')+`<div class="card stack">${inp('title','Title')}${area('desc','Description','What happened, and what have you tried?')}<div class="grid">${c[2].split('|').map((x,i)=>inp('x'+i,x)).join('')}</div><div class="grid">${sel('people','People affected',['Only me','My team','Whole office'])}${sel('can','Can you still work?',['Yes','Partly','No'])}</div>${field('files','Attachments (optional: images, PDF, text logs, 10 MB each)','<input class="in drop" type="file" id="files" multiple accept="image/*,.pdf,.txt,.log">')}<div class="row">${btn('Submit request','create')}<a class="btn sec" href="#home">Discard</a></div></div>`},
+tickets(){return head('My tickets','Follow everything you have raised.',raise)+`<div class="tabs">${['Open','Waiting on me','Closed'].map((x,i)=>`<button aria-selected="${i==tab}" data-a="tab:${i}">${x}</button>`).join('')}</div><div class="grid"><input class="in" id="q" type="search" aria-label="Search" placeholder="Search title or number" value="${esc(q)}"><select class="in" id="fc" aria-label="Category">${opt([['','All categories'],...CATS.map(c=>[c[0],c[0]])],fc)}</select><select class="in" id="sort" aria-label="Sort">${opt([['new','Newest first'],['old','Oldest first'],['pri','Highest priority']],sort)}</select></div><div id="res">${results()}</div>`},
+help(){return head('Help centre','Five quick guides for common needs.')+'<input class="in" id="hq" type="search" aria-label="Search help" placeholder="Search help articles">'+ART.map(([h,s])=>`<details class="card art"><summary><b>${h}</b></summary><ol>${s.split('|').map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join('')+card('Still stuck?',raise)},
+flow(){return head('Employee workflow','Every module and submodule.')+`<div class="grid">${FLOW.map(([h,s])=>card(h,s.split(' → ').map(x=>`<div class="tl">${x}</div>`).join(''))).join('')}</div>`},
+profile(){return head('My profile','Name, department, manager and office come from Microsoft 365.')+card('Arjun Mehta',`<div class="grid">${[['Department','Engineering'],['Manager','Neha Rao'],['Office','India'],['Email','arjun@yourcompany']].map(([a,b])=>`<div><small>${a}</small><p><b>${b}</b></p></div>`).join('')}</div>${inp('phone','Phone',phone)}<br>${btn('Save phone','phone')}`)+card('Preview error pages','<div class="row"><a class="btn sec" href="#e404">Page not found</a><a class="btn sec" href="#e403">No access</a><a class="btn sec" href="#e503">Maintenance</a></div>')}};
+const ERR={e404:['404','Page not found','Check the link or go back to Home.'],e403:['403','You have no access','This page or ticket belongs to someone else.'],e503:['503','Under maintenance','Please try again shortly.']};
+const errPage=k=>card('',`<h1 class="code">${ERR[k][0]}</h1><h3>${ERR[k][1]}</h3><p>${ERR[k][2]}</p><br><a class="btn" href="#home">Go to Home</a>`,'center');
+function ticket(t){if(!t)return errPage('e403');const s=t.status,step=s=='Pending approval'||s=='New'?0:s=='Resolved'?2:s=='Closed'?3:1;let m='';
+if(s=='Waiting on requester')m+=card('Support needs one answer',area('answer',esc(t.q))+btn('Submit answer','answer'),'ask');
+if(t.answer)m+=card('Your answer',`<p>${esc(t.q)}</p><div class="alert ok">${esc(t.answer)}</div>`);
+if(s=='Rejected')m+=`<div class="alert bad">Rejected by your manager: ${esc(t.reject)}</div>`;
+if(s=='Pending approval')m+='<div class="alert info">Waiting for Neha Rao to approve.</div>';
+if(t.res)m+=card('Resolution',`<p>${esc(t.res)}</p>${t.stars?`<p class="rated">${'★'.repeat(t.stars)}${'☆'.repeat(5-t.stars)}</p>`:''}`);
+if(s=='Resolved')m+=card('How did we do?',`<div class="stars">${[1,2,3,4,5].map(n=>`<button data-a="star:${n}" aria-label="${n} stars">☆</button>`).join('')}</div><small class="msg" id="star-e"></small>${area('fb','Comment (optional)')}<p>Closes automatically in ${3-t.days} days.</p>${btn('Rate and close','close')}`);
+m+=card('Description',`<p>${esc(t.desc)}</p>`)+card('Attachments',t.files.map(f=>`<span class="b grey">📎 ${esc(f)}</span> `).join('')||'<p>No files attached.</p>');
+if(t.notes.length)m+=card('Updates from support',t.notes.map(n=>`<div class="tl">${esc(n)}</div>`).join(''));
+const reopen=(s=='Resolved'||s=='Closed')&&t.days<=5,cancel=!['Resolved',...DONE].includes(s);
+const side=card('Details',[['Status',badge(s)],['Priority',badge(t.pri)],['Assignee',t.who||'Not assigned yet'],['Category',t.cat],['Updated',ago(t.up)]].map(([a,b])=>`<div class="kv"><span class="m">${a}</span><span>${b}</span></div>`).join('')+`<div class="row">${reopen?btn('Not fixed? Reopen','reopen','sec'):''}${cancel?btn('Cancel request','cancel','danger'):''}</div>`)+card('Timeline',t.ev.map(e=>`<div class="tl">${esc(e)}</div>`).join(''));
+return head(esc(t.title),'HD-'+t.id,'<a class="btn sec" href="#tickets">Back to my tickets</a>')+(['Cancelled','Rejected'].includes(s)?'':`<div class="steps">${['Submitted','Being handled','Resolved','Closed'].map((x,i)=>`<span class="${i<=step?'on':''}">${x}</span>`).join('')}</div>`)+`<div class="split"><div class="stack">${m}</div><div class="stack">${side}</div></div>`}
+function toast(x){const e=$('#toast');e.textContent=x;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,2600)}
+function need(id){const e=$('#'+id),v=e.value.trim();e.classList.toggle('err',!v);$('#'+id+'-e').textContent=v?'':'This field is required.';return v}
+function render(){if(!signed){$('#root').innerHTML=`<div class="auth"><section class="auth-l"><div class="brand"><span class="logo">H</span><b>Helpdesk Portal</b></div><div><h1>Support that you can follow from start to finish.</h1><p>One place for IT, access and admin requests.</p><div class="demo" aria-hidden="true"><small>Example request</small><b>HD-1042: VPN not connecting</b><div class="steps"><span class="on">Submitted</span><span class="on">Being handled</span><span>Resolved</span><span>Closed</span></div></div></div><ul><li>Raise a request in a few minutes</li><li>See who is working on it</li><li>Keep the full history</li></ul></section><section class="auth-r"><div class="auth-box"><span class="logo">H</span><h1>Welcome back</h1><p>Sign in with your company account to continue.</p><button type="button" class="btn lg ms" data-a="login"><i><u></u><u></u><u></u><u></u></i>Sign in with Microsoft</button><div class="or">or</div>${btn('Local admin login','local','sec lg')}<small>Use the local login only if Microsoft sign-in is unavailable.</small></div></section></div>`;return}
+const k=location.hash.slice(1)||'home',on=/^t\d/.test(k)?'tickets':k;
+$('#root').innerHTML=`<nav id="side" aria-label="Main"><button data-a="menu" aria-label="Expand or collapse">${icon('tickets')}<span>Helpdesk</span></button>${[['home','Home'],['new','New request'],['tickets','My tickets'],['help','Help'],['flow','Workflow'],['profile','Profile']].map(([a,l])=>`<a href="#${a}" title="${l}" aria-label="${l}" class="${a==on?'on':''}">${icon(a)}<span>${l}</span></a>`).join('')}<div class="user"><a href="#profile" aria-label="My profile" title="My profile"><b class="av">AM</b><span>Arjun Mehta<br><small>Employee</small></span></a><button data-a="out" class="signout" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M9 12h9"/></svg></button></div></nav><header class="top"><span class="logo">H</span><b>Helpdesk Portal</b><span style="margin-left:auto"></span></header><main>${/^t\d+$/.test(k)?ticket(T.find(t=>t.id==k.slice(1))):V[k]?V[k]():errPage(ERR[k]?k:'e404')}</main>`}
+document.addEventListener('input',e=>{const{id,value}=e.target;if(id=='q'||id=='fc'||id=='sort'){if(id=='q')q=value;else if(id=='fc')fc=value;else sort=value;$('#res').innerHTML=results()}if(id=='hq')$$('.art').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(value.toLowerCase()))});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const[a,n]=b.dataset.a.split(':'),t=T.find(x=>'#t'+x.id==location.hash),move=(s,ev)=>{t.status=s;t.up=0;t.ev.unshift(ev)};
+if(a=='login'){b.innerHTML='<span class="spin"></span> Signing in';b.disabled=true;setTimeout(()=>{signed=true;render()},800);return}
+if(a=='local')return toast('Local admin login belongs to the Admin screens');
+if(a=='menu'){document.body.classList.toggle('open');return}
+if(a=='star'){stars=+n;$$('.stars button').forEach((x,i)=>x.textContent=i<stars?'★':'☆');return}
+if(a=='out'){signed=false;document.body.className=''}
+if(a=='cat'){cat=+n+1||null}
+if(a=='tab')tab=+n;
+if(a=='phone'){const v=need('phone');if(!v)return;phone=v;return toast('Phone saved')}
+if(a=='create'){const c=CATS[cat-1],ids=['title','desc',...c[2].split('|').map((x,i)=>'x'+i)],ok=ids.map(need).every(Boolean),files=[...$('#files').files],bad=files.some(f=>f.size>10485760||!(/^(image\/|application\/pdf|text\/)/.test(f.type)||/\.(log|txt)$/i.test(f.name)));$('#files-e').textContent=bad?'Use images, PDF or text logs under 10 MB.':'';if(!ok||bad)return;
+const id=seq++,wait=NEED.includes(c[0]);T.unshift(mk(id,$('#title').value.trim(),c[0],wait?'Pending approval':'New','Medium','',0,{desc:$('#desc').value+' | '+c[2].split('|').map((x,i)=>x+': '+$('#x'+i).value).join(', ')+' | Affected: '+$('#people').value+' | Can work: '+$('#can').value,files:files.map(f=>f.name)}));cat=null;toast('HD-'+id+' created');location.hash='t'+id;return}
+if(a=='answer'){const v=need('answer');if(!v)return;t.answer=v;move('In progress','You answered the question');toast('Answer submitted')}
+if(a=='close'){if(!stars){$('#star-e').textContent='Choose 1 to 5 stars.';return}t.stars=stars;t.comment=$('#fb').value;move('Closed','You rated and closed the request');toast('Thank you for rating')}
+if(a=='reopen'){move('Reopened','You reopened the request');t.res=t.stars=null}
+if(a=='cancel'){$('#confirm').showModal();$('#yes').onclick=()=>{move('Cancelled','You cancelled the request');$('#confirm').close();render()};return}
+render()});
+onhashchange=()=>{stars=0;if(location.hash!='#new')cat=null;render();scrollTo(0,0)};render();
+
+const NAMES={Employee:'Arjun Mehta',Agent:'Priya Nair','Team lead':'Rahul Shah',Approver:'Neha Rao',Admin:'Isha Kapoor'};
+Object.assign(I,{queue:'M4 5h16v14H4zM4 10h16M9 10v9',approvals:'M5 13l4 4L19 7',dash:'M5 20V10M12 20V4M19 20v-7',users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-8 13-8 14 0M17 4a4 4 0 0 1 0 7M18 14c3 1 4 4 4 7',teams:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h16v7H4z',sla:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'});
+let role='Employee',qt=0,search='',df={d:'30',team:'',cat:'',pri:''};
+const MINE={Employee:T,Agent:[],'Team lead':[],Approver:[],Admin:[]};
+const OTHER=[mk(1044,'Phishing mail received','Security','New','Critical','',0,{by:'Sara Ali',office:'UAE',sla:'Late'}),mk(1045,'ID card replacement','Facilities and admin','New','Low','',1,{by:'Luca Meyer',office:'Switzerland'}),mk(1046,'Cloud viewer role','Accounts and access','Pending approval','Medium','',1,{by:'Sara Ali',office:'UAE',approver:'Rahul Shah'})];
+const all=()=>[...Object.entries(MINE).flatMap(([r,a])=>a.map(t=>Object.assign(t,{by:t.by||NAMES[r]}))),...OTHER];
+const me=()=>NAMES[role],itTeam=t=>!['Joining and leaving','Facilities and admin'].includes(t.cat),teamOf=t=>itTeam(t)?'IT Support':'Admin team';
+const scope=()=>all().filter(t=>role=='Admin'||itTeam(t));
+const closed=t=>['Resolved',...DONE].includes(t.status);
+const sla=t=>closed(t)?'Stopped':/Waiting|hold/.test(t.status)?'Paused':t.sla||(t.pri=='High'?'Due soon':'On track');
+const sb=t=>{const s=sla(t);return `<span class="b ${s=='Late'?'bad':s=='Due soon'?'warn':s=='On track'?'ok':'grey'}">${s}</span>`};
+const rb=(l,a,c='')=>`<button type="button" class="btn ${c}" data-r="${a}">${l}</button>`;
+const table=(h,rows)=>rows.length?`<div class="card scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`:card('','<h3>Nothing here yet</h3><p>Items will appear when there is work.</p>','center');
+const stat=a=>`<div class="grid">${a.map(([l,v])=>card('',`<p>${l}</p><h1>${v}</h1>`)).join('')}</div>`;
+let USERS=Object.entries(NAMES).map(([r,n])=>({n,r,team:r=='Employee'||r=='Approver'?'None':'IT Support',office:'India'})),TEAMS=[{n:'IT Support',m:['Priya Nair','Rahul Shah'],d:'Priya Nair'},{n:'Admin team',m:['Isha Kapoor'],d:'Isha Kapoor'}],RULES=[['Critical','30 minutes','4 working hours'],['High','2 hours','1 working day'],['Medium','4 hours','3 working days'],['Low','1 working day','5 working days']],HOL=['India: 2026-12-25','Switzerland: 2027-01-01'];
+function qRows(){const a=scope().filter(t=>t.status!='Pending approval'&&!DONE.includes(t.status)&&t.by!=me()).filter([t=>!t.who,t=>t.who==me(),()=>true][qt]).filter(t=>(t.title+' HD-'+t.id+' '+t.by).toLowerCase().includes(search.toLowerCase()));
+return table(['Ticket','Title','Requester','Status','Priority','SLA',''],a.map(t=>[`<a href="#w${t.id}">HD-${t.id}</a>`,esc(t.title),`${t.by}<br><small>${t.office||'India'}</small>`,badge(t.status),badge(t.pri),sb(t),!t.who?rb('Take it','take:'+t.id,'sm'):t.who]))}
+V.queue=()=>{const a=scope().filter(t=>!closed(t)&&t.status!='Pending approval'&&t.by!=me());return head('Ticket queue',role=='Admin'?'All teams':'IT Support team')+stat([['Unassigned',a.filter(t=>!t.who).length],['Mine',a.filter(t=>t.who==me()).length],['My team',a.length],['Late',`<span class="msg">${a.filter(t=>sla(t)=='Late').length}</span>`]])+`<div class="tabs">${['Unassigned','Mine','My team'].map((x,i)=>`<button aria-selected="${i==qt}" data-r="qt:${i}">${x}</button>`).join('')}</div><input class="in" id="qs" type="search" aria-label="Search queue" placeholder="Search title, number or requester" value="${esc(search)}"><div id="qr">${qRows()}</div>`};
+function work(t){if(!t||!['Agent','Team lead','Admin'].includes(role)||!scope().includes(t)||t.by==me())return errPage('e403');const s=t.status,locked=DONE.includes(s)||s=='Pending approval';let m=card('Description',`<p>${esc(t.desc)}</p>${t.files.map(f=>`<span class="b grey">${esc(f)}</span> `).join('')}`);
+if(t.q)m+=card('Information request',`<p>${esc(t.q)}</p><div class="alert ${t.answer?'ok':'warn'}">${t.answer?esc(t.answer):'Awaiting response'}</div>`);
+if(t.notes.length)m+=card('Updates sent',t.notes.map(n=>`<div class="tl">${esc(n)}</div>`).join(''));
+if(s=='In progress')m+=card('Ask for information',area('ask','One clear question')+rb('Send request','ask'))+card('Post an update',area('upd','One-way update to the requester')+rb('Post update','upd'))+card('Resolve',sel('reason','Reason',['Fixed','Workaround','No fix needed','Duplicate','User error'])+area('note','Resolution note')+rb('Mark resolved','resolve','good'));
+m+=card('Private notes (staff only)',(t.internal||[]).map(n=>`<div class="alert warn">${esc(n)}</div>`).join('')+area('pn','New note')+rb('Save note','pn','sec'));
+const next=['Open','Reopened','On hold'].includes(s)?rb('Start work','st:In progress'):s=='In progress'?rb('Put on hold','st:On hold','sec'):'';
+const manage=locked||s=='Resolved'?'<p>No changes available in this status.</p>':sel('pri','Priority',['Low','Medium','High','Critical'],t.pri)+sel('wc','Category',CATS.map(c=>c[0]),t.cat)+(role=='Agent'?'':sel('who','Assignee',TEAMS.find(x=>x.n==teamOf(t)).m,t.who))+`<div class="row">${rb('Save changes','save','sec')}${!t.who?rb('Take it','take:'+t.id):next}</div>`;
+return head(esc(t.title),`HD-${t.id}, ${t.by}, ${t.office||'India'} office`,`<div class="row">${badge(s)}${badge(t.pri)}${sb(t)}</div>`)+`<div class="split"><div class="stack">${m}</div><div class="stack">${card('Manage ticket',manage)}${card('Timeline',t.ev.map(e=>`<div class="tl">${esc(e)}</div>`).join(''))}</div></div>`}
+V.approvals=()=>{const mineA=t=>(role=='Admin'||(t.approver||'Neha Rao')==me())&&t.by!=me(),p=all().filter(t=>t.status=='Pending approval'&&mineA(t)),d=all().filter(t=>t.decision&&mineA(t));return head('My approvals',p.length+' waiting for your decision')+(p.map(t=>card(`HD-${t.id}: ${esc(t.title)}`,`<p>${t.by}, ${t.cat}</p><p>${esc(t.desc)}</p>${area('c'+t.id,'Comment (required to reject)')}<div class="row">${rb('Approve','ok:'+t.id,'good')}${rb('Reject','no:'+t.id,'danger')}</div>`)).join('')||card('','<h3>All caught up</h3><p>No requests are waiting.</p>','center'))+'<h3>Decided</h3>'+table(['Ticket','Title','Decision'],d.map(t=>['HD-'+t.id,esc(t.title),t.decision]))};
+const filtered=()=>scope().filter(t=>t.up<=+df.d&&(!df.team||teamOf(t)==df.team)&&(!df.cat||t.cat==df.cat)&&(!df.pri||t.pri==df.pri));
+V.dash=()=>{const a=filtered(),open=a.filter(t=>!closed(t)),r=a.filter(t=>t.stars),pick=(k,l,o)=>`<select class="in" data-f="${k}" aria-label="${l}">${opt(o,df[k])}</select>`,bar=(l,n)=>`<p>${l}: <b>${n}</b></p><progress max="${a.length||1}" value="${n}"></progress>`;
+return head('Dashboard',role=='Admin'?'All teams, sample data':'Team view, sample data',rb('Download CSV','csv','sec'))+`<div class="grid">${pick('d','Dates',[['7','Last 7 days'],['30','Last 30 days']])}${pick('team','Team',[['','All teams'],...(role=='Admin'?TEAMS:TEAMS.slice(0,1)).map(t=>[t.n,t.n])])}${pick('cat','Category',[['','All categories'],...CATS.map(c=>[c[0],c[0]])])}${pick('pri','Priority',[['','All priorities'],...RULES.map(x=>[x[0],x[0]])])}</div>`+stat([['Open backlog',open.length],['Replied on time','92%'],['Solved on time','88%'],['Average rating',r.length?(r.reduce((s,t)=>s+t.stars,0)/r.length).toFixed(1):'None']])+`<div class="grid">${card('Created per day',[0,1,2,3,4].map(n=>bar(ago(n),a.filter(t=>t.up==n).length)).join(''))}${card('Open by age',bar('Under 2 days',open.filter(t=>t.up<2).length)+bar('2 to 5 days',open.filter(t=>t.up>=2&&t.up<=5).length)+bar('Over 5 days',open.filter(t=>t.up>5).length))}</div>`};
+const us=(i,k,o)=>`<select class="in" data-u="${i},${k}" aria-label="${k} of ${USERS[i].n}">${opt(o.map(x=>[x,x]),USERS[i][k])}</select>`;
+V.users=()=>head('Users','Changes are kept in this preview only.')+table(['Name','Role','Team','Office'],USERS.map((u,i)=>[u.n,us(i,'r',Object.keys(NAMES)),us(i,'team',['None',...TEAMS.map(t=>t.n)]),us(i,'office',['India','UAE','Switzerland'])]));
+V.teams=()=>head('Teams','Members and default assignee.')+`<div class="grid">${TEAMS.map((t,i)=>card(esc(t.n),t.m.map(x=>`<span class="b grey">${x}</span> `).join('')+sel('m'+i,'Add member',USERS.map(u=>u.n))+rb('Add','member:'+i,'sec sm')+sel('d'+i,'Default assignee',t.m,t.d)+rb('Save default','def:'+i,'sm'))).join('')}</div>`+card('Create team',inp('tn','Team name')+rb('Create team','team'));
+V.sla=()=>head('SLA and calendar','Deadlines per priority and office hours.')+table(['Priority','First reply','Solved within'],RULES.map((x,i)=>[badge(x[0]),...[1,2].map(j=>`<input class="in" aria-label="${x[0]}" data-s="${i},${j}" value="${x[j]}">`)]))+card('Office calendar',`<div class="grid">${sel('of','Office',['India','UAE','Switzerland'])}${inp('from','Work starts','09:00')}${inp('to','Work ends','18:00')}${field('hd','Holiday','<input class="in" type="date" id="hd">')}</div>${rb('Add holiday','hol')} ${rb('Save hours','hours','sec')}<p>${HOL.join('<br>')}</p>`);
+const PAGES={Employee:[],Agent:[['queue','Ticket queue']],'Team lead':[['queue','Ticket queue'],['approvals','Approvals'],['dash','Dashboard']],Approver:[['approvals','Approvals']],Admin:[['queue','Ticket queue'],['approvals','Approvals'],['dash','Dashboard'],['users','Users'],['teams','Teams'],['sla','SLA and calendar']]};
+const RFLOW={Agent:['Queue → take a ticket → start work','Ask, update or add a private note → hold if a vendor is needed','Resolve with reason and note'],'Team lead':['Watch the queue → assign or reassign','Approve when chosen as approver','Review the team dashboard → export CSV'],Approver:['Open My approvals → read the request','Approve, or reject with a comment','Review decided requests'],Admin:['Set users and teams → set SLA and holidays','Manage the queue and approvals','Review the dashboard → export CSV']};
+const empFlow=V.flow;V.flow=()=>role=='Employee'?empFlow():head(role+' workflow','Main tasks for this role.')+`<div class="grid">${RFLOW[role].map((x,i)=>card('Stage '+(i+1),x.split(' → ').map(y=>`<div class="tl">${y}</div>`).join(''))).join('')}</div>`;
+const base=render;
+render=function(){base();if(!signed){$('.auth-box .ms').insertAdjacentHTML('beforebegin',sel('rs','Preview as (prototype only)',Object.keys(NAMES),role));return}
+const k=location.hash.slice(1)||'home',main=$('main'),guard=Object.values(PAGES).flat().some(p=>p[0]==k);
+if(/^w\d+$/.test(k))main.innerHTML=work(all().find(t=>t.id==k.slice(1)));else if(guard&&!PAGES[role].some(p=>p[0]==k))main.innerHTML=errPage('e403');
+$('#side .user').insertAdjacentHTML('beforebegin',PAGES[role].map(([a,l])=>`<a href="#${a}" title="${l}" aria-label="${l}" class="${a==k||(a=='queue'&&k[0]=='w')?'on':''}">${icon(a)}<span>${l}</span></a>`).join(''));
+if(role!='Employee'){const n=me(),ini=n.split(' ').map(x=>x[0]).join('');for(const el of [$('#side .user'),main]){if(el!==main||['home','profile',''].includes(k))el.innerHTML=el.innerHTML.replaceAll('Arjun Mehta',n).replaceAll('Arjun',n.split(' ')[0]).replaceAll('>AM<',`>${ini}<`).replace('>Employee<',`>${role}<`).replace('arjun@',n.split(' ')[0].toLowerCase()+'@')}}};
+document.addEventListener('change',e=>{const x=e.target,d=x.dataset;if(x.id=='rs'){role=x.value;T=MINE[role];qt=0;search=''}if(d.f){df[d.f]=x.value;render()}if(d.u){const[i,k]=d.u.split(',');USERS[i][k]=x.value;toast('User updated')}if(d.s){const[i,j]=d.s.split(',');RULES[i][j]=x.value;toast('Rule updated')}});
+document.addEventListener('input',e=>{if(e.target.id=='qs'){search=e.target.value;$('#qr').innerHTML=qRows()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const[a,n]=b.dataset.r.split(':'),t=all().find(x=>x.id==(location.hash.slice(2))),byId=all().find(x=>x.id==n),log=(x,m,s)=>{if(s)x.status=s;x.up=0;x.ev.unshift(m)},v=id=>$('#'+id).value;
+if(a=='qt')qt=+n;
+if(a=='take'){byId.who=me();log(byId,'Taken by '+me(),'Open')}
+if(a=='st')log(t,'Status changed to '+n,n);
+if(a=='save'){t.pri=v('pri');t.cat=v('wc');if($('#who')){t.who=v('who');if(t.status=='New')t.status='Open'}log(t,'Ticket details updated by '+me())}
+if(a=='ask'){const x=need('ask');if(!x)return;t.q=x;delete t.answer;log(t,me()+' asked for information','Waiting on requester')}
+if(a=='upd'){const x=need('upd');if(!x)return;t.notes.push(x);log(t,'Update posted')}
+if(a=='pn'){const x=need('pn');if(!x)return;(t.internal=t.internal||[]).push(x)}
+if(a=='resolve'){const x=need('note');if(!x)return;t.res=v('reason')+': '+x;t.days=0;log(t,'Resolved by '+me(),'Resolved')}
+if(a=='ok'){byId.decision='Approved';log(byId,'Approved by '+me(),'New')}
+if(a=='no'){const x=need('c'+n);if(!x)return;byId.decision='Rejected';byId.reject=x;log(byId,'Rejected by '+me(),'Rejected')}
+if(a=='team'){const x=need('tn');if(!x)return;TEAMS.push({n:esc(x),m:[me()],d:me()})}
+if(a=='member'){const m=v('m'+n);if(!TEAMS[n].m.includes(m))TEAMS[n].m.push(m)}
+if(a=='def'){TEAMS[n].d=v('d'+n);toast('Default saved')}
+if(a=='hol'){const x=need('hd');if(!x)return;HOL.push(v('of')+': '+x)}
+if(a=='hours')return toast('Hours saved in this preview');
+if(a=='csv'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['ticket,team,status,priority\n'+filtered().map(x=>`HD-${x.id},${teamOf(x)},${x.status},${x.pri}`).join('\n')],{type:'text/csv'}));l.download='tickets.csv';l.click();return}
+render()});
+render();
+const KEY='helpdesk-v2',NAVS={Employee:['home','new','tickets','help','profile'],Agent:['queue','profile'],'Team lead':['queue','approvals','dash','profile'],Approver:['approvals','profile'],Admin:['queue','approvals','dash','users','teams','sla','profile']};
+let NOTES=[],showN=false;
+function route(t){if(t.status=='New'){t.status='Open';t.ev.unshift('Routed to '+teamOf(t))}}
+function notify(t,text){const staffRoles=['Agent','Team lead','Admin'];const to=t.by==me()?(t.status=='Pending approval'?[t.approver?'Team lead':'Approver']:staffRoles):[Object.keys(NAMES).find(r=>NAMES[r]==t.by)||'none'];to.forEach(r=>NOTES.unshift({r,id:t.id,text:`HD-${t.id}: ${text}`,at:new Date().toLocaleString(),read:false}))}
+function sync(){all().forEach(t=>{route(t);if(t.seen!==t.ev.length){notify(t,t.ev[0]);t.seen=t.ev.length}})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({MINE,OTHER,NOTES,USERS,TEAMS,RULES,HOL,seq}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){for(const r in MINE)MINE[r].splice(0,MINE[r].length,...s.MINE[r]);OTHER.splice(0,OTHER.length,...s.OTHER);({NOTES,USERS,TEAMS,RULES,HOL,seq}=s)}}catch(e){}
+all().forEach(t=>{route(t);t.seen=t.ev.length});
+const inner=render;
+render=function(){if(signed){sync();const k=location.hash.slice(1)||'home',ok=NAVS[role];if(!(ok.includes(k)||ERR[k]||(/^t\d+$/.test(k)&&role=='Employee')||(/^w\d+$/.test(k)&&ok.includes('queue'))))location.hash=ok[0]}
+inner();if(!signed)return;save();
+$$('#side>a').forEach(a=>{if(!NAVS[role].includes(a.getAttribute('href').slice(1)))a.remove()});
+const mine=NOTES.filter(n=>n.r==role),unread=mine.filter(n=>!n.read).length;
+$('.top').insertAdjacentHTML('beforeend',`<select class="in demo-role" id="sw-role" aria-label="Demo role">${opt(Object.keys(NAMES).map(r=>[r,r]),role)}</select><button class="btn sec sm" data-u2="bell" aria-expanded="${showN}">Notifications (${unread})</button><button class="btn sec sm" data-u2="day">Simulate 1 day</button><button class="btn ter sm" data-u2="reset">Reset data</button>`);
+if(showN)$('main').insertAdjacentHTML('afterbegin',card('Notifications',mine.slice(0,8).map(n=>`<div class="tl">${n.read?'':'<b>New </b>'}${role=='Approver'?esc(n.text):`<a href="#${role=='Employee'?'t':'w'}${n.id}">${esc(n.text)}</a>`}<br><small>${n.at}</small></div>`).join('')||'<p>No notifications yet.</p>'+'<button class="btn sec sm" data-u2="read">Mark all read</button>'));
+const t=all().find(x=>'#t'+x.id==location.hash);
+if(t){const r=$('[data-a="reopen"]'),c=$('[data-a="cancel"]');if(r&&t.status!='Resolved')r.remove();if(c&&t.status!='Open')c.remove()}};
+document.addEventListener('click',e=>{const r=e.target.closest('[data-a="reopen"]');if(r){e.stopPropagation();$('#why').value='';$('#reopen').showModal()}},true);
+document.addEventListener('click',e=>{if(e.target.id=='why-ok'){const why=$('#why').value.trim(),t=all().find(x=>'#t'+x.id==location.hash);if(!why){$('#why-e').textContent='Enter a reason.';return}t.ev.unshift('Reopened: '+why);t.ev.unshift('Returned to In progress');t.status='In progress';t.res=t.stars=null;t.up=0;$('#why-e').textContent='';$('#reopen').close();render();return}
+const b=e.target.closest('[data-u2]');if(!b){if(signed)save();return}const a=b.dataset.u2;
+if(a=='bell')showN=!showN;
+if(a=='read')NOTES.forEach(n=>{if(n.r==role)n.read=true});
+if(a=='day'){all().filter(t=>t.status=='Resolved').forEach(t=>{t.days=(t.days||0)+1;if(t.days>=3){t.status='Closed';t.ev.unshift('Closed automatically after 3 days')}});toast('One day passed for resolved tickets')}
+if(a=='reset'){try{localStorage.removeItem(KEY)}catch(e){}signed=false;location.hash='';location.reload();return}
+render()});
+document.addEventListener('change',e=>{if(e.target.id=='sw-role'){role=e.target.value;T=MINE[role];showN=false;qt=0;search='';cat=null;location.hash=NAVS[role][0];render()}else if(signed)save()});
+render();
+</script></body></html>
