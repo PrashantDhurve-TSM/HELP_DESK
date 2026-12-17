@@ -356,7 +356,19 @@ export function Skeleton({ rows = 4, height = 'h-11' }: { rows?: number; height?
 }
 
 /* ── Metric card (dashboards) ───────────────────────────────────────── */
-export function MetricCard({ label, value, hint, tone = 'default' }: { label: string; value: string | number; hint?: string; tone?: 'default' | 'success' | 'warn' | 'danger' | 'brand' }) {
+export function MetricCard({
+  label,
+  value,
+  hint,
+  tone = 'default',
+  icon,
+}: {
+  label: string
+  value: string | number
+  hint?: string
+  tone?: 'default' | 'success' | 'warn' | 'danger' | 'brand'
+  icon?: ReactNode
+}) {
   const tones = {
     default: 'text-ink',
     success: 'text-success',
@@ -366,7 +378,12 @@ export function MetricCard({ label, value, hint, tone = 'default' }: { label: st
   }
   return (
     <div className="rounded-card border border-line bg-card p-4.5 shadow-sm">
-      <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">{label}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">{label}</p>
+        {icon && (
+          <span className="grid size-8 place-items-center rounded-lg bg-brand-soft text-brand">{icon}</span>
+        )}
+      </div>
       <p className={`mt-1.5 text-3xl font-extrabold tabular-nums ${tones[tone]}`}>{value}</p>
       {hint && <p className="mt-1 text-xs font-medium text-ink-soft">{hint}</p>}
     </div>

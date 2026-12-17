@@ -2,9 +2,9 @@ import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common
 import {
   activeStatusSchema,
   objectIdSchema,
-  paginationSchema,
   Permission,
   userCreateSchema,
+  userListQuerySchema,
   userUpdateSchema,
 } from '@helpdesk/shared';
 import { RequirePermissions } from '../../../common/decorators/require-permissions.decorator.js';
@@ -17,8 +17,8 @@ export class UsersController {
   constructor(private readonly users: UsersService) {}
 
   @Get()
-  list(@Query(new ZodValidationPipe(paginationSchema)) query: { page: number; limit: number }) {
-    return this.users.list(query.page, query.limit);
+  list(@Query(new ZodValidationPipe(userListQuerySchema)) query: Parameters<UsersService['list']>[0]) {
+    return this.users.list(query);
   }
 
   @Post()

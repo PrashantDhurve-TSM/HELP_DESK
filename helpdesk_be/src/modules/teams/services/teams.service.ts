@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ErrorCode, type TeamCreateInput } from '@helpdesk/shared';
+import { ErrorCode, type TeamCreateInput, type TeamUpdateInput } from '@helpdesk/shared';
 import { AppException } from '../../../common/exceptions/AppException.js';
 import { UsersRepository } from '../../users/repositories/users.repository.js';
 import { TeamsRepository } from '../repositories/teams.repository.js';
@@ -13,6 +13,11 @@ export class TeamsService {
 
   list() {
     return this.teams.listActive();
+  }
+
+  // Admin view for the management page: includes parked (inactive) teams.
+  listAll() {
+    return this.teams.listAll();
   }
 
   async members(id: string) {
@@ -30,10 +35,12 @@ export class TeamsService {
       lead: input.leadId,
       defaultAssignee: input.defaultAssigneeId,
       members: input.memberIds,
+      // Q8: per-team Teams channel, falls back to the global webhook when empty.
+      ...(input.webhookUrl ? { webhookUrl: input.webhookUrl } : {}),
     });
   }
 
-  async update(id: string, input: Partial<TeamCreateInput>) {
+  async update(id: string, input: Partial<TeamUpdateInput>) {
     await this.validateMembers(input.memberIds, input.leadId, input.defaultAssigneeId);
     const team = await this.teams.updateById(id, {
       $set: {
@@ -41,6 +48,10 @@ export class TeamsService {
         ...(input.leadId ? { lead: input.leadId } : {}),
         ...(input.defaultAssigneeId ? { defaultAssignee: input.defaultAssigneeId } : {}),
         ...(input.memberIds ? { members: input.memberIds } : {}),
+        // webhookUrl: explicit value (even empty = use global) is stored.
+        ...(input.webhookUrl !== undefined ? { webhookUrl: input.webhookUrl || undefined } : {}),
+        // Toggling status is the only way to park a team; its tickets keep routing.
+        ...(typeof input.isActive === 'boolean' ? { isActive: input.isActive } : {}),
       },
     });
     if (!team) {
@@ -64,6 +75,18 @@ export class TeamsService {
       throw this.notFound();
     }
     return team;
+  }
+
+  // A team with existing tickets can only be parked, never deleted, so the
+  // history behind those tickets keeps its route.
+  async remove(teamId: string) {
+    const ticketCount = await this.teams.countTickets(teamId);
+    if (ticketCount > 0) {
+      throw new AppException(ErrorCode.CONFLICT, 'Team has tickets; deactivate it instead', 409);
+    }
+    if (!(await this.teams.remove(teamId))) {
+      throw this.notFound();
+    }
   }
 
   private async validateMembers(memberIds?: string[], leadId?: string, assigneeId?: string) {

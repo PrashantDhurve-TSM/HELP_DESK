@@ -32,6 +32,14 @@ export const userCreateSchema = z.object({
   phone: z.string().trim().max(30).optional(),
 });
 
+// List filters for the admin users table; search matches name/email/department
+// literally (escaped server-side, see tickets list for the ReDoS rule).
+export const userListQuerySchema = paginationSchema.extend({
+  search: z.string().trim().max(100).optional(),
+  role: z.nativeEnum(Role).optional(),
+  isActive: z.coerce.boolean().optional(),
+});
+
 export const userUpdateSchema = userCreateSchema.partial().omit({ email: true });
 export const activeStatusSchema = z.object({ isActive: z.boolean() });
 
@@ -40,18 +48,39 @@ export const teamCreateSchema = z.object({
   leadId: objectIdSchema.optional(),
   defaultAssigneeId: objectIdSchema.optional(),
   memberIds: z.array(objectIdSchema).default([]),
+  // Q8: optional per-team Teams channel webhook.
+  webhookUrl: z.string().url().max(500).optional(),
 });
 
-export const teamUpdateSchema = teamCreateSchema.partial();
+export const teamUpdateSchema = teamCreateSchema.partial().extend({
+  // Teams can be parked (deactivated) without deleting them; existing
+  // tickets keep routing to the team until it is re-activated.
+  isActive: z.boolean().optional(),
+});
 export const teamMemberSchema = z.object({ userId: objectIdSchema });
+
+export const categoryQuestionSchema = z.object({
+  key: z.string().trim().min(1).max(100),
+  label: z.string().trim().min(1).max(200),
+  required: z.boolean(),
+});
+
+// Create mirrors update except the required fields are no longer optional;
+// the slug is derived server-side from the name so clients cannot set it.
+export const categoryCreateSchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  description: z.string().trim().max(1000).optional(),
+  defaultTeam: objectIdSchema,
+  extraQuestions: z.array(categoryQuestionSchema).default([]),
+});
 
 export const categoryUpdateSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   description: z.string().trim().max(1000).optional(),
-  defaultTeamId: objectIdSchema.optional(),
-  extraQuestions: z
-    .array(z.object({ key: z.string().trim().min(1), label: z.string().trim().min(1), required: z.boolean() }))
-    .optional(),
+  // The Mongoose field is `defaultTeam` (not `defaultTeamId`); a mismatched
+  // key would be stored as dead data and the routing would keep using the old team.
+  defaultTeam: objectIdSchema.optional(),
+  extraQuestions: z.array(categoryQuestionSchema).optional(),
   isActive: z.boolean().optional(),
 });
 
@@ -64,6 +93,8 @@ export const slaRuleSchema = z.object({
 export const settingsSlaSchema = z.object({
   slaRules: z.array(slaRuleSchema).min(4).max(4),
   dueSoonPercent: z.number().int().min(1).max(99),
+  // Q6/W1: warn N days before the 7-day waiting auto-close (default day 5).
+  autoCloseWarnDays: z.number().int().min(1).max(6).default(5),
 });
 
 export const officeSchema = z.object({
@@ -95,7 +126,12 @@ export const ticketUpdateSchema = z.object({
 });
 
 export const rejectionSchema = z.object({ comment: z.string().trim().min(3).max(2000) });
-export const approvalSchema = z.object({ comment: z.string().trim().max(2000).optional() });
+// Q2/S1: approval can directly appoint a same-team agent, so the ticket never
+// sits unassigned after the SLA clock starts.
+export const approvalSchema = z.object({
+  comment: z.string().trim().max(2000).optional(),
+  agentId: objectIdSchema.optional(),
+});
 export const assignmentSchema = z.object({ agentId: objectIdSchema });
 export const reasonSchema = z.object({ reason: z.string().trim().min(3).max(500) });
 export const resolutionSchema = z.object({
@@ -142,7 +178,11 @@ export const authUserSchema = z.object({
 export type PaginationQuery = z.infer<typeof paginationSchema>;
 export type TicketListQuery = z.infer<typeof ticketListQuerySchema>;
 export type UserCreateInput = z.infer<typeof userCreateSchema>;
+export type UserListQuery = z.infer<typeof userListQuerySchema>;
 export type TeamCreateInput = z.infer<typeof teamCreateSchema>;
+export type TeamUpdateInput = z.infer<typeof teamUpdateSchema>;
+export type CategoryCreateInput = z.infer<typeof categoryCreateSchema>;
+export type CategoryUpdateInput = z.infer<typeof categoryUpdateSchema>;
 export type TicketCreateInput = z.infer<typeof ticketCreateSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type AuthUser = z.infer<typeof authUserSchema>;

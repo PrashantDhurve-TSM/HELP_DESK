@@ -8,6 +8,10 @@ export class Settings {
   @Prop({ required: true, type: Number })
   dueSoonPercent!: number;
 
+  // Q6/W1: how many days before the 7-day auto-close to warn the requester.
+  @Prop({ type: Number, default: 5, min: 1, max: 6 })
+  autoCloseWarnDays!: number;
+
   @Prop({
     type: [
       {

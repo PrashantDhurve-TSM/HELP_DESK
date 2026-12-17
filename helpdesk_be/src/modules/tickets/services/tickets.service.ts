@@ -17,6 +17,7 @@ import { SettingsService } from '../../settings/services/settings.service.js';
 import { TeamsRepository } from '../../teams/repositories/teams.repository.js';
 import { UsersRepository } from '../../users/repositories/users.repository.js';
 import { NotificationService } from '../../notifications/services/notification.service.js';
+import { ApprovalLinkService, newTokenId } from '../../approvals/approval-link.service.js';
 import { UserLifecycleService } from '../../../common/services/user-lifecycle.service.js';
 import { addWorkingMinutes, calculateSlaState } from '../../../common/utils/slaCalculator.js';
 import { escapeRegExp } from '../../../common/utils/text.js';
@@ -36,6 +37,7 @@ export class TicketsService {
     private readonly users: UsersRepository,
     private readonly settings: SettingsService,
     private readonly notifications: NotificationService,
+    private readonly links: ApprovalLinkService,
     lifecycle: UserLifecycleService,
   ) {
     lifecycle.onDeactivated((agentId) => this.releaseAgentTickets(agentId));
@@ -54,24 +56,49 @@ export class TicketsService {
       throw new AppException(ErrorCode.NOT_FOUND, 'Category not found', 404);
     }
     const team = await this.teams.findById(category.defaultTeam.toString());
-    if (!team || !team.isActive) {
-      throw new AppException(ErrorCode.CONFLICT, 'Category has no active team', 409);
-    }
-    const approver = await this.resolveApprover(team.lead, user.id);
     const requester = await this.users.findById(user.id);
     if (!requester) {
       throw new AppException(ErrorCode.UNAUTHORIZED, 'Requester not found', 401);
     }
 
     const settings = await this.settings.get();
-    const office = requester.office ?? settings.offices[0]?.name ?? 'Default office';
+    let office = requester.office ?? settings.offices[0]?.name;
+    if (!office) {
+      // C5: routing silently fell back — an admin must fix the profile/office config.
+      office = 'Default office';
+      void this.adminAlert(
+        `Ticket creation fell back to "Default office" because no office is configured and ${requester.name} has no office profile. Set an office for the user or add one under Settings → Offices.`,
+      ).catch(() => undefined);
+    }
+
+    // Q1/C6: a category without an active team no longer blocks creation — the
+    // ticket routes to an admin so it is visible and can be re-assigned, and
+    // an admin alert explains the broken config.
+    let approver: string;
+    let teamId: string;
+    if (team && team.isActive) {
+      approver = await this.resolveApprover(team.lead, user.id);
+      teamId = team._id.toString();
+    } else {
+      const admin = await this.users.findOne({ role: Role.ADMIN, isActive: true });
+      if (!admin) {
+        throw new AppException(ErrorCode.CONFLICT, 'No active team or administrator is available; contact IT', 409);
+      }
+      approver = admin._id.toString();
+      // Keep the team association when one exists; otherwise the ticket is
+      // anchored to the admin so it is at least visible and re-assignable.
+      teamId = team?._id.toString() ?? admin.team?.toString() ?? admin._id.toString();
+      void this.adminAlert(
+        `"${category.name}" has no active team — the new ticket was routed to you instead. Assign a default team to the category under Settings → Categories.`,
+      ).catch(() => undefined);
+    }
     const counter = await this.counters.next('ticket');
     const ticket = await this.tickets.create({
       number: `HD-${counter.value}`,
       ...input,
       category: input.categoryId,
       requester: user.id,
-      team: team._id.toString(),
+      team: teamId,
       office,
       approver,
       status: TicketStatus.NEW,
@@ -92,14 +119,22 @@ export class TicketsService {
       type: EventType.CREATED,
       from: TicketStatus.NEW,
       to: TicketStatus.PENDING_APPROVAL,
-      meta: { category: category.name, team: team.name },
+      meta: { category: category.name, team: team?.name ?? 'no active team' },
       isStaffOnly: false,
     });
+    const linkTokenId = newTokenId();
+    const teamWebhook = team?.isActive ? team._id.toString() : undefined;
+    const approvalLink = this.links.toLink(
+      this.links.sign({ ticket: ticket._id.toString(), tokenId: linkTokenId, actor: approver }),
+    );
+    // Q5: the email/Teams message carries the signed single-use approval link.
     void this.notifications.notify(
       approver,
       NotificationType.APPROVAL_REQUIRED,
       ticket._id.toString(),
-      `Ticket ${ticket.number} is waiting for approval`,
+      `Ticket ${ticket.number} is waiting for approval. Approve from this link: ${approvalLink}`,
+      teamWebhook,
+      linkTokenId,
     ).catch(() => undefined);
     return this.get(user, ticket._id.toString());
   }
@@ -128,7 +163,10 @@ export class TicketsService {
       this.tickets.list(criteria, query.page, query.limit, { [sortField]: direction }),
       this.tickets.count(criteria),
     ]);
-    return { items, meta: { page: query.page, limit: query.limit, total } };
+    return {
+      items: items.map((ticket) => ({ ...ticket, id: ticket._id.toString() })),
+      meta: { page: query.page, limit: query.limit, total },
+    };
   }
 
   async get(user: AuthenticatedUser, id: string) {
@@ -137,7 +175,25 @@ export class TicketsService {
       throw new AppException(ErrorCode.NOT_FOUND, 'Ticket not found', 404);
     }
     const events = await this.events.listForTicket(id);
-    return toTicketView(ticket as unknown as Record<string, unknown>, user, events);
+    const view = toTicketView(ticket as unknown as Record<string, unknown>, user, events);
+    // Role-aware detail page wants human names, not raw ids (same pattern as
+    // the approvals inbox).
+    const nameIds = [...new Set([ticket.requester, ticket.assignee, ticket.approver].filter(Boolean))];
+    const users = await this.users.list({ _id: { $in: nameIds } }, 1, Math.max(nameIds.length, 1));
+    const team = await this.teams.findById(ticket.team);
+    const category = await this.categories.findById(ticket.category);
+    const names = new Map<string, string>();
+    for (const entry of users) {
+      names.set((entry as unknown as { _id: { toString(): string } })._id.toString(), entry.name);
+    }
+    return {
+      ...view,
+      requesterName: names.get(ticket.requester) ?? 'Unknown requester',
+      assigneeName: ticket.assignee ? names.get(ticket.assignee) : undefined,
+      approverName: ticket.approver ? names.get(ticket.approver) : undefined,
+      teamName: team?.name ?? 'Unknown team',
+      categoryName: category?.name ?? 'Unknown category',
+    };
   }
 
   async update(user: AuthenticatedUser, id: string, input: { priority?: Priority; categoryId?: string; reason?: string }) {
@@ -173,7 +229,7 @@ export class TicketsService {
     }
     const updated = await this.tickets.updateWithVersion(id, ticket.version, { $set: updates });
     if (!updated) {
-      throw new AppException(ErrorCode.CONFLICT, 'Ticket changed; refresh and retry', 409);
+      throw new AppException(ErrorCode.CONFLICT, 'Already decided or the ticket changed; refresh and retry', 409);
     }
     await this.events.create({
       ticket: id,
@@ -209,6 +265,17 @@ export class TicketsService {
         ).catch(() => undefined);
       }
     }));
+  }
+
+  // C5/C6: every active admin gets the routing-config alert so the broken
+  // fallback is fixed instead of silently accumulating.
+  private async adminAlert(message: string): Promise<void> {
+    const admins = await this.users.list({ role: Role.ADMIN, isActive: true }, 1, 50);
+    await Promise.all(
+      admins.map((admin) =>
+        this.notifications.notify((admin as unknown as { _id: { toString(): string } })._id.toString(), NotificationType.ADMIN_ALERT, undefined, message),
+      ),
+    );
   }
 
   private async resolveApprover(teamLead: string | undefined, requesterId: string): Promise<string> {

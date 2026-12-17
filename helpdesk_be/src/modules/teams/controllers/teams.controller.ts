@@ -1,5 +1,6 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import {
+  activeStatusSchema,
   objectIdSchema,
   Permission,
   teamCreateSchema,
@@ -20,6 +21,14 @@ export class TeamsController {
     return this.teams.list();
   }
 
+  // The admin management page also shows parked teams so they can be
+  // re-activated or deleted.
+  @Get('all')
+  @RequirePermissions(Permission.TEAM_MANAGE)
+  listAll() {
+    return this.teams.listAll();
+  }
+
   @Post()
   @RequirePermissions(Permission.TEAM_MANAGE)
   create(@Body(new ZodValidationPipe(teamCreateSchema)) body: Parameters<TeamsService['create']>[0]) {
@@ -33,6 +42,21 @@ export class TeamsController {
     @Body(new ZodValidationPipe(teamUpdateSchema)) body: Parameters<TeamsService['update']>[1],
   ) {
     return this.teams.update(id, body);
+  }
+
+  @Delete(':id')
+  @RequirePermissions(Permission.TEAM_MANAGE)
+  remove(@Param('id', new ZodValidationPipe(objectIdSchema)) id: string) {
+    return this.teams.remove(id);
+  }
+
+  @Patch(':id/status')
+  @RequirePermissions(Permission.TEAM_MANAGE)
+  setStatus(
+    @Param('id', new ZodValidationPipe(objectIdSchema)) id: string,
+    @Body(new ZodValidationPipe(activeStatusSchema)) body: { isActive: boolean },
+  ) {
+    return this.teams.update(id, { isActive: body.isActive });
   }
 
   @Post(':id/members')

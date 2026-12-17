@@ -6,8 +6,11 @@ import { useApi } from '../../../hooks/useApi'
 import { useAuth } from '../../../hooks/useAuth'
 import { ErrorState } from '../../../components/ui/ErrorState'
 import { pageClass } from '../../../components/ui/styles'
+import { TicketsPerDayChart } from '../../../components/dashboard/Kpis'
+import { StarRating } from '../../../components/ui/kit'
 import { statusSwatches } from '../../../constants/designSystem'
 import type { TicketStatus as StatusT } from '@helpdesk/shared'
+import type { DashboardStats } from '../../../api/dashboardApi'
 
 /* ───────── Content ───────── */
 
@@ -58,12 +61,12 @@ const shortcuts: Record<Role, Shortcut[]> = {
   ],
   [Role.ADMIN]: [
     { label: 'All tickets', hint: 'Every ticket in one list', to: '/all-tickets', icon: 'list' },
-    { label: 'Dashboard', hint: 'Reports and trends', to: '/dashboard', icon: 'grid' },
+    { label: 'Reports', hint: 'Charts, KPIs and CSV export', to: '/reports', icon: 'grid' },
     NOTIFICATIONS,
   ],
   [Role.SYSTEM]: [
     { label: 'All tickets', hint: 'Every ticket in one list', to: '/all-tickets', icon: 'list' },
-    { label: 'Dashboard', hint: 'Reports and trends', to: '/dashboard', icon: 'grid' },
+    { label: 'Reports', hint: 'Charts, KPIs and CSV export', to: '/reports', icon: 'grid' },
     NOTIFICATIONS,
   ],
 }
@@ -196,6 +199,8 @@ function Skeleton({ className }: { className: string }) {
 export function HomePage() {
   const { user } = useAuth()
   const { data, error, isLoading } = useApi('dashboard-home', dashboardApi.home)
+  // The old Dashboard page now lives here: stats feed the trends section below.
+  const stats = useApi('dashboard-stats', () => dashboardApi.stats())
 
   const role = user?.role ?? Role.EMPLOYEE
   const primaryAction = getPrimaryAction(user?.role)
@@ -208,8 +213,6 @@ export function HomePage() {
     <section className={pageClass}>
       {/* Hero */}
       <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#3B1585] via-[#6D28D9] to-[#8B5CF6] p-7 text-white shadow-[0_24px_48px_-24px_rgba(109,40,217,.6)] md:p-10">
-        <div aria-hidden="true" className="absolute -right-20 -top-24 size-72 rounded-full border-[44px] border-white/10" />
-        <div aria-hidden="true" className="absolute -bottom-24 right-32 size-56 rounded-full bg-white/5" />
         <div
           aria-hidden="true"
           className="absolute inset-0 opacity-[0.12]"
@@ -286,6 +289,17 @@ export function HomePage() {
           {data?.metrics.map((metric, index) => (
             <MetricCard key={metric.label} label={metric.label} value={metric.value} index={index} />
           ))}
+        </div>
+      )}
+
+      {/* Trends (the old Dashboard, folded into home so there is one source of truth) */}
+      {stats.data && (
+        <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <section className={`${cardClass} p-5`}>
+            <SectionHeading title="Tickets created" />
+            <TicketsPerDayChart data={stats.data} />
+          </section>
+          <TrendsPanel stats={stats.data} />
         </div>
       )}
 
@@ -389,6 +403,57 @@ export function HomePage() {
 
 /* ───────── Helpers ───────── */
 
+// The SLA / rating / backlog trends panel, extracted so the Home component
+// stays readable while reusing the /dashboard/stats numbers.
+function TrendsPanel({ stats }: { stats: DashboardStats }) {
+  const slaTotal = stats.sla.met + stats.sla.missed
+  const maxBacklog = Math.max(1, ...stats.backlog.map((bucket) => bucket.count))
+  return (
+    <section className={`${cardClass} grid content-start gap-4 p-5`}>
+      <div>
+        <SectionHeading title="SLA performance" />
+        <div className="mt-2 flex items-end gap-3">
+          <strong className="text-3xl font-extrabold tabular-nums text-ink">{stats.sla.metPercent === null ? '—' : `${stats.sla.metPercent}%`}</strong>
+          <p className="mb-1 text-xs font-semibold text-ink-soft">{stats.sla.met} met · {stats.sla.missed} missed · {stats.sla.open} open</p>
+        </div>
+        {slaTotal > 0 && (
+          <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-danger-soft">
+            <div className="bg-[#16A34A]" style={{ width: `${(stats.sla.met / slaTotal) * 100}%` }} />
+            <div className="flex-1 bg-[#DC2626]" />
+          </div>
+        )}
+      </div>
+      <div className="border-t border-line-soft pt-4">
+        <SectionHeading title="Requester rating" />
+        <div className="mt-2 flex items-center gap-3">
+          {stats.avgRating !== null ? <StarRating value={Math.round(stats.avgRating)} readOnly /> : null}
+          {stats.avgRating !== null && <span className="text-sm font-extrabold tabular-nums text-ink">{stats.avgRating.toFixed(1)} / 5</span>}
+          <span className="text-xs text-ink-faint">from {stats.ratedCount} closed tickets</span>
+        </div>
+      </div>
+      <div className="border-t border-line-soft pt-4">
+        <SectionHeading title="Backlog by age" />
+        <div className="mt-2 grid gap-2">
+          {stats.backlog.map((bucket) => (
+            <div key={bucket.label} className="grid items-center gap-2">
+              <span className="w-12 text-[10px] font-extrabold uppercase tracking-wide text-ink-soft">{bucket.label}</span>
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-line-soft">
+                <div
+                  className={`h-full rounded-full ${
+                    bucket.label === '7+' ? 'bg-[#DC2626]' : bucket.label === '3-7d' ? 'bg-[#D97706]' : 'bg-[#6D28D9]'
+                  }`}
+                  style={{ width: `${(bucket.count / maxBacklog) * 100}%` }}
+                />
+              </div>
+              <span className="w-6 text-right text-xs font-bold tabular-nums text-ink">{bucket.count}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function getPrimaryAction(role?: Role) {
   if (role === Role.EMPLOYEE) return { label: 'New request', to: '/tickets/new', listTo: '/tickets' }
   if (role === Role.AGENT) return { label: 'Open queue', to: '/queue', listTo: '/queue' }
@@ -400,7 +465,7 @@ function getSecondaryAction(role?: Role) {
   if (role === Role.EMPLOYEE) return { label: 'Browse help', to: '/notifications' }
   if (role === Role.AGENT) return { label: 'My team', to: '/team-queue' }
   if (role === Role.TEAM_LEAD) return { label: 'Team queue', to: '/team-queue' }
-  return { label: 'Dashboard', to: '/dashboard' }
+  return { label: 'Reports & export', to: '/reports' }
 }
 
 function getGreeting(): string {

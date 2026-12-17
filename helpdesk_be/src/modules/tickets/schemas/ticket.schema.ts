@@ -87,6 +87,10 @@ export class Ticket {
 
   @Prop({ type: String })
   previousAssignee?: string;
+
+  // Q6/W1: when the pre-auto-close warning was sent, so it only fires once.
+  @Prop({ type: Date })
+  autoCloseWarnAt?: Date;
 }
 
 export const TicketSchema = SchemaFactory.createForClass(Ticket);
@@ -94,3 +98,8 @@ TicketSchema.index({ requester: 1 });
 TicketSchema.index({ team: 1, status: 1 });
 TicketSchema.index({ assignee: 1, status: 1 });
 TicketSchema.index({ approver: 1, status: 1 });
+// C-Q9: the list filters — literal search on number/title and the
+// team+priority+createdAt report sort are now index-backed.
+TicketSchema.index({ number: 1 });
+TicketSchema.index({ title: 1 });
+TicketSchema.index({ team: 1, priority: 1, createdAt: -1 });

@@ -16,7 +16,7 @@ import { UsersRepository } from '../../users/repositories/users.repository.js';
 import { TeamsRepository } from '../../teams/repositories/teams.repository.js';
 import { NotificationService } from '../../notifications/services/notification.service.js';
 import { SettingsService } from '../../settings/services/settings.service.js';
-import { addWorkingMinutes } from '../../../common/utils/slaCalculator.js';
+import { addWorkingMinutes, pauseResumeUpdate } from '../../../common/utils/slaCalculator.js';
 import { TicketEventsRepository } from '../repositories/ticket-events.repository.js';
 import { TicketsRepository } from '../repositories/tickets.repository.js';
 
@@ -31,16 +31,33 @@ export class TicketWorkflowService {
     private readonly settings: SettingsService,
   ) {}
 
-  async approve(user: AuthenticatedUser, id: string, comment?: string) {
+  async approve(user: AuthenticatedUser, id: string, comment?: string, agentId?: string) {
     const ticket = await this.assertAction(user, id, TicketStatus.PENDING_APPROVAL);
     this.assertApprover(user, ticket);
     const { firstReplyDueAt, solveDueAt } = await this.calculateDueDates(ticket.office, ticket.priority);
-    const updated = await this.transition(ticket, user, TicketStatus.OPEN, EventType.APPROVED, { slaStarted: true, comment }, {
+    // Q2/S1: the approver can appoint a same-team agent directly so the ticket
+    // never sits unassigned once the SLA clock starts; otherwise the team's
+    // default assignee is used.
+    let assignee: string | undefined;
+    if (agentId) {
+      const agent = await this.users.findById(agentId);
+      if (!agent || !agent.isActive || agent.team?.toString() !== ticket.team) {
+        throw new AppException(ErrorCode.CONFLICT, 'Assigned agent must be active and on the ticket team', 409);
+      }
+      assignee = agentId;
+    } else {
+      assignee = await this.defaultAssigneeFor(ticket);
+    }
+    const updated = await this.transition(ticket, user, TicketStatus.OPEN, EventType.APPROVED, { slaStarted: true, comment, assignee }, {
       slaStartAt: new Date(),
       firstReplyDueAt,
       solveDueAt,
+      ...(assignee ? { assignee } : {}),
     });
-    this.notify(ticket.requester, NotificationType.APPROVED, id, `Ticket ${ticket.number} was approved`);
+    this.notify(ticket.requester, NotificationType.APPROVED, id, `Ticket ${ticket.number} was approved`, ticket.team);
+    if (assignee) {
+      this.notify(assignee, NotificationType.ASSIGNED, id, `Ticket ${ticket.number} was assigned to you`, ticket.team);
+    }
     return updated;
   }
 
@@ -70,7 +87,7 @@ export class TicketWorkflowService {
       $set: { assignee: agentId },
     });
     if (!updated) {
-      throw new AppException(ErrorCode.CONFLICT, 'Ticket changed; refresh and retry', 409);
+      throw new AppException(ErrorCode.CONFLICT, 'Already decided or the ticket changed; refresh and retry', 409);
     }
     await this.recordEvent(id, user.id, EventType.ASSIGNED, ticket.status, ticket.status, {
       assignee: agent.name,
@@ -92,7 +109,7 @@ export class TicketWorkflowService {
       $set: { assignee: user.id },
     });
     if (!updated) {
-      throw new AppException(ErrorCode.CONFLICT, 'Ticket changed; refresh and retry', 409);
+      throw new AppException(ErrorCode.CONFLICT, 'Already decided or the ticket changed; refresh and retry', 409);
     }
     await this.recordEvent(id, user.id, EventType.TAKEN, ticket.status, ticket.status, { assignee: user.id });
     const team = await this.teams.findById(ticket.team);
@@ -117,12 +134,9 @@ export class TicketWorkflowService {
   async resume(user: AuthenticatedUser, id: string) {
     const ticket = await this.assertAction(user, id, TicketStatus.ON_HOLD);
     this.assertAssignee(user, ticket);
-    const pauseMs = ticket.pausedAt ? Date.now() - ticket.pausedAt.getTime() : 0;
+    const { pauseMs, updates } = pauseResumeUpdate(ticket);
     return this.transition(ticket, user, TicketStatus.IN_PROGRESS, EventType.RESUMED, { pauseMs }, {
-      pausedAt: undefined,
-      pausedTotalMs: ticket.pausedTotalMs + pauseMs,
-      firstReplyDueAt: ticket.firstReplyDueAt ? new Date(ticket.firstReplyDueAt.getTime() + pauseMs) : undefined,
-      solveDueAt: ticket.solveDueAt ? new Date(ticket.solveDueAt.getTime() + pauseMs) : undefined,
+      ...updates,
     });
   }
 
@@ -178,7 +192,7 @@ export class TicketWorkflowService {
       $set: { status: TicketStatus.IN_PROGRESS },
     });
     if (!resumed) {
-      throw new AppException(ErrorCode.CONFLICT, 'Ticket changed; refresh and retry', 409);
+      throw new AppException(ErrorCode.CONFLICT, 'Already decided or the ticket changed; refresh and retry', 409);
     }
     await this.recordEvent(updated._id.toString(), user.id, EventType.REOPENED, TicketStatus.REOPENED, TicketStatus.IN_PROGRESS, {
       reason,
@@ -249,7 +263,7 @@ export class TicketWorkflowService {
       $set: { status: to, ...updates },
     });
     if (!updated) {
-      throw new AppException(ErrorCode.CONFLICT, 'Ticket changed; refresh and retry', 409);
+      throw new AppException(ErrorCode.CONFLICT, 'Already decided or the ticket changed; refresh and retry', 409);
     }
     await this.recordEvent(ticket._id.toString(), user.id, eventType, ticket.status, to, meta, staffOnly);
     return updated;
@@ -299,8 +313,19 @@ export class TicketWorkflowService {
     return this.events.create({ ticket: ticketId, actor: actorId, type, from, to, meta, isStaffOnly: staffOnly });
   }
 
-  private notify(recipientId: string, type: NotificationType, ticketId: string, message: string): void {
-    void this.notifications.notify(recipientId, type, ticketId, message).catch(() => undefined);
+  private notify(recipientId: string, type: NotificationType, ticketId: string, message: string, teamId?: string): void {
+    // teamId routes the Teams post to that team's channel (Q8).
+    void this.notifications.notify(recipientId, type, ticketId, message, teamId).catch(() => undefined);
+  }
+
+  // S1: the team's default assignee takes a ticket on approval, but only
+  // while they are active and still on that team.
+  private async defaultAssigneeFor(ticket: { team: string; assignee?: string }): Promise<string | undefined> {
+    if (ticket.assignee) return undefined;
+    const team = await this.teams.findById(ticket.team);
+    if (!team?.defaultAssignee) return undefined;
+    const agent = await this.users.findById(team.defaultAssignee);
+    return agent?.isActive && agent.team?.toString() === team._id.toString() ? agent._id.toString() : undefined;
   }
 
   private async calculateDueDates(officeName: string, priority: Ticket['priority']) {

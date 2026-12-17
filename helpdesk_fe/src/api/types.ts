@@ -25,6 +25,8 @@ export interface TeamView {
   defaultAssignee?: string
   members: string[]
   isActive: boolean
+  /** Q8: per-team Teams channel; empty = fall back to the global webhook. */
+  webhookUrl?: string
 }
 
 export interface CategoryView {
@@ -40,6 +42,8 @@ export interface CategoryView {
 export interface SettingsView {
   slaRules: { priority: Priority; firstReplyMinutes: number; solveMinutes: number }[]
   dueSoonPercent: number
+  /** Q6: days before the 7-day waiting auto-close that a warning is sent. */
+  autoCloseWarnDays?: number
   offices: {
     name: string
     timeZone: string
@@ -72,11 +76,18 @@ export interface TicketView {
   slaStartAt?: string
   firstReplyDueAt?: string
   solveDueAt?: string
+  pausedAt?: string
   resolution?: { reason: string; note: string; at: string }
   rating?: { stars: number; comment?: string }
   rejectionComment?: string
   reopenCount: number
   events: { type: string; from?: string; to?: string; meta: Record<string, unknown>; createdAt: string }[]
+  /** Approval-inbox rows carry display names; ticket rows do not. */
+  requesterName?: string
+  teamName?: string
+  assigneeName?: string
+  approverName?: string
+  categoryName?: string
 }
 
 export interface CommentView {

@@ -9,6 +9,7 @@ import { TicketsRepository } from '../../tickets/repositories/tickets.repository
 import type { Ticket } from '../../tickets/schemas/ticket.schema.js';
 import { CommentsRepository } from '../repositories/comments.repository.js';
 import { NotificationService } from '../../notifications/services/notification.service.js';
+import { pauseResumeUpdate } from '../../../common/utils/slaCalculator.js';
 
 @Injectable()
 export class CommentsService {
@@ -99,7 +100,7 @@ export class CommentsService {
       $set: { status: TicketStatus.WAITING_ON_REQUESTER, pausedAt: new Date() },
     });
     if (!updated) {
-      throw new AppException(ErrorCode.CONFLICT, 'Ticket changed; refresh and retry', 409);
+      throw new AppException(ErrorCode.CONFLICT, 'Already decided or the ticket changed; refresh and retry', 409);
     }
     await this.events.create({
       ticket: ticketId,
@@ -114,18 +115,15 @@ export class CommentsService {
 
   private async resume(ticketId: string, ticket: Ticket, actor: string) {
     if (!ticket) return;
-    const pauseMs = ticket.pausedAt ? Date.now() - ticket.pausedAt.getTime() : 0;
+    const { pauseMs, updates } = pauseResumeUpdate(ticket);
     const updated = await this.tickets.updateWithVersion(ticketId, ticket.version, {
       $set: {
         status: TicketStatus.IN_PROGRESS,
-        pausedAt: undefined,
-        pausedTotalMs: ticket.pausedTotalMs + pauseMs,
-        firstReplyDueAt: ticket.firstReplyDueAt ? new Date(ticket.firstReplyDueAt.getTime() + pauseMs) : undefined,
-        solveDueAt: ticket.solveDueAt ? new Date(ticket.solveDueAt.getTime() + pauseMs) : undefined,
+        ...updates,
       },
     });
     if (!updated) {
-      throw new AppException(ErrorCode.CONFLICT, 'Ticket changed; refresh and retry', 409);
+      throw new AppException(ErrorCode.CONFLICT, 'Already decided or the ticket changed; refresh and retry', 409);
     }
     await this.events.create({
       ticket: ticketId,

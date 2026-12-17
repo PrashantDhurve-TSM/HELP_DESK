@@ -1,4 +1,4 @@
-# Phase 1 — Audit Report (read-only)
+# Phase 1 — Audit Report (read-only at write time; statuses re-marked 2026-12-17 after Phases 2–4)
 
 Project: `C:/Users/GRIM/Desktop/Helpdesk` (`helpdesk_be` NestJS + MongoDB, `helpdesk_fe` React/TS/Redux/SWR/Tailwind, `shared` = `@helpdesk/shared`)
 Sources of truth: `IT_Helpdesk_Portal_Guide.pdf` (the Guide), `Helpdesk-workfow.docx` (the Workflow doc, "draft of 10 December 2026").
@@ -65,16 +65,16 @@ Legend: **OK** = implemented and matches docs · **Partial** = partially impleme
 | C6 | **Partial** | `create()` | no TL → Admin becomes approver (alert = approval notification, OK); **no active team → ticket creation fails 409** instead of routing to Admin |
 | C7 | OK | `slaCalculator.ts` | acceptance not gated on office hours |
 | C8 | OK | `resolveApprover()` | requester-is-TL → Admin fallback |
-| C9 | **Partial** | `notification.service.ts` | ticket persists and can be resolved, but `notify()` does not check `isActive` — deactivated users still get emails |
+| C9 | **Fixed (P3)** | `notification.service.ts` | `notify()` now skips email/Teams for inactive recipients (in-app record still created) |
 | A1 | OK | `rejectionSchema` min-3 comment | |
-| A2 | **Partial** | `approvals.service.ts` | list sorted by age, but scoped to `approver = user.id` — **Admin cannot see tickets they are not the approver of** |
+| A2 | **Fixed (P3)** | `approvals.service.ts` | Admin lists **all** pending tickets; TLs stay scoped to `approver = user.id`; rows expose `id` + requester/team names |
 | A3 | OK | Admin as approver can decide; event recorded | |
 | A4 | **Partial** | version check wins first | loser message is generic "Ticket changed; refresh and retry", not "already decided" |
 | A5 | OK | same version guard as A4 | |
 | A6 | **Missing** | `email.adapter.ts` | emails carry **no signed/expiring/single-use approval link**; A6 handling not implemented |
 | A7 | OK | REJECTED is terminal in transition table | |
 | A8 | OK | category change sets OPEN, no re-approval | event recorded |
-| S1 | **Missing** | `Team.defaultAssignee` unused | unassigned tickets just sit; no default-assignee behavior |
+| S1 | **Fixed (P3)** | `ticket-workflow.service.ts` `defaultAssigneeFor()` | `approve()` auto-assigns the team's active default assignee (Q2 behaviour); assignee gets an ASSIGNED notification |
 | S2 | OK | `assign()` | only active same-team members |
 | S3 | OK | version guard | take-vs-assign race → 409 to loser |
 | S4 | OK | `UserLifecycleService` → `releaseAgentTickets()` | tickets back to queue, TL notified |
@@ -86,13 +86,13 @@ Legend: **OK** = implemented and matches docs · **Partial** = partially impleme
 | W3 | OK | `update()` | deadlines recalced; `calculateSlaState` can flip Late immediately |
 | W4 | OK | `resolutionSchema` both required | |
 | W5 | OK | TicketConversation tabs | note tab visually distinct, helper text "staff only", no conversion path |
-| W6 | **Missing** | dashboard | on-hold age not shown anywhere |
+| W6 | **Fixed (P3)** | `TicketDetailPage` | "Waiting since …" age shown in the detail rail for paused tickets (`pausedAt`) |
 | W7 | OK | upload endpoint | same checks apply |
 | R1 | OK | `closeExpired()` 3 days | |
 | R2 | OK | `reopen()` | |
 | R3 | OK | `reopen()` | inactive assignee → unassigned queue |
 | R4 | OK | `close()` rating check + version | |
-| R5 | **Missing** | `reopenCount` stored | **not shown to TL** in any UI |
+| R5 | **Partial (P3)** | `TicketDetailPage` | "Reopened ×N" badge on the ticket detail (staff + requester); still not surfaced in queue list views |
 | R6 | OK | cancel blocked from RESOLVED | |
 | X1 | OK | `scopeFilter` on get/list/export | 404, not 403 |
 | X2 | OK | `comments.list()` filter + staff-only events | notes excluded from employee views/exports; not in notification messages |
@@ -113,10 +113,10 @@ Legend: **OK** = implemented and matches docs · **Partial** = partially impleme
 
 | Item | Status | Notes |
 |---|---|---|
-| SLA values (Critical 30m/4h, High 2h/1d, Medium 4h/3d, Low 1d/5d) | **Partial** | Defaults in `settings.service.ts`: URGENT solve=120 min (should be 240 working min), LOW solve=4320 (should be 7200). Admin-configurable, but shipped defaults contradict the Guide |
-| SLA states On track / Due soon / Late | OK | job + `SlaBadge`-equivalent missing in lists (UI gap) |
-| Notifications per Guide event table | **Partial** | Teams uses one global `TEAMS_WEBHOOK_URL` — no per-team channels; "status changed" email not sent for every status change |
-| Admin dashboard (tickets/day, SLA met, backlog by age, avg rating, filters, CSV) | **Partial** | backend has no aggregation endpoint; CSV exists but only 7 columns, no filters; frontend Dashboard is counts-only |
+| SLA values (Critical 30m/4h, High 2h/1d, Medium 4h/3d, Low 1d/5d) | **Fixed (P3)** | defaults + seed now match Guide §6.4 (URGENT 30/240, HIGH 120/480, MEDIUM 480/4320, LOW 1440/7200 working minutes); admin-editable per priority in the SLA settings UI |
+| SLA states On track / Due soon / Late | OK + UI gap closed | job + SLA badges now render in staff queues and ticket detail (`TicketTable showSla`, `SlaBadge`) |
+| Notifications per Guide event table | **Partial** | Teams still uses one global `TEAMS_WEBHOOK_URL` (Q8 open); deactivated recipients no longer emailed (C9) |
+| Admin dashboard (tickets/day, SLA met, backlog by age, avg rating, filters, CSV) | **Fixed (P4)** | `GET /dashboard/stats` aggregation endpoint (Q7): tickets/day, backlog by age, SLA-met %, avg rating; redesigned dashboard + KPI strip on All Tickets/Reports; CSV export |
 | 8 categories + extra questions + default teams | OK | seeded in `all.seed.ts` |
 | Help page (5 starter articles) | **Missing** | in Guide week 4 plan; not in Phase 4 page list — see Decisions |
 
@@ -139,6 +139,8 @@ Legend: **OK** = implemented and matches docs · **Partial** = partially impleme
 | B13 | OK | config | helmet, hpp, CORS allow-list, 1 MB body cap, env validation, `.env.example` present, Swagger off in prod | keep |
 | B14 | OK | race conditions | double-take / double-approve / double-rate / double-submit all use conditional version updates (first wins, loser 409) | keep |
 
+**Phase 2 status:** B1–B8 all fixed with proof tests (`helpdesk_be/test/security/*`, `swr.ts` cache rebind); B10–B14 re-verified safe. See `PROJECT-RECORD.md`.
+
 ## C. Code quality report
 
 | # | Finding | Location | Note |
@@ -154,7 +156,11 @@ Legend: **OK** = implemented and matches docs · **Partial** = partially impleme
 | C-Q9 | No indexes for list filters | no index on `number`/`title` (regex search), no composite for team+priority+createdAt | add schema indexes |
 | C-Q10 | No comments-above-functions convention | throughout | apply in Phases 2–3 |
 
+**Phase 3/4 status:** C-Q1 fixed (shared `pauseResumeUpdate()` in `slaCalculator.ts` with proof test), C-Q5 partially addressed (`/dashboard/stats` uses aggregation pipelines; `metrics`/`home`/`csv` still fetch in-memory). C-Q2, C-Q3–C-Q10 still open.
+
 ## D. UI gap report
+
+Legend: **(P4)** = fixed during the Phase 4 redesign · **(P3)** = fixed in Phase 3.
 
 | Page / state | Gap |
 |---|---|
@@ -173,6 +179,16 @@ Legend: **OK** = implemented and matches docs · **Partial** = partially impleme
 | Error boundary | none |
 | Empty states | present on lists (OK) but not "waiting on me" etc. |
 
+**Closed in later phases (re-marked 2026-12-17):**
+- **Global chrome → breadcrumbs (P4):** top bar now carries a live `Helpdesk › <page>` breadcrumb. Global search in the top bar and the mobile bottom bar still open.
+- **Design system (P4):** `constants/designSystem.ts` + `@theme` tokens are the single colour source; badges (status/priority/SLA/role) pull from it. Hex hardcoding reduced, not fully purged.
+- **Global components (P4):** `Modal`, `ConfirmDialog`, `DataTable` (sort+pagination), `FilterBar`, `StarRating`, `Stepper`, `Toasts` now exist in `components/ui/kit.tsx` and are used across the redesigned pages. `FileUpload-with-progress` and `Timeline` still open.
+- **Error boundary (P4):** `RouteErrorPage` wired as the router `errorElement`.
+- **Ticket detail (P3/P4):** SLA badge in the header, reopen count, and waiting/on-hold age (W6) all shown; actions moved toward confirm dialogs.
+- **Dashboard (P4):** rebuilt on `GET /dashboard/stats` (tickets/day, SLA-met %, backlog by age, avg rating) + KPI strip reused on All Tickets/Reports.
+- **Approvals (P3):** Admin now sees non-approver pending tickets (A2); card grid with names + waiting-age.
+- **Offices / Teams / Categories (P4):** full CRUD card grids + edit/park/delete modals.
+
 ## Deferred auth findings (frozen — listed, not fixed)
 
 - D-A1. Local email/password login only; Microsoft SSO from the Guide (X7) not implemented — planned replacement phase.
@@ -187,15 +203,19 @@ Legend: **OK** = implemented and matches docs · **Partial** = partially impleme
 | Q1 | C6: category with no active team — block creation (current) or route to Admin per Workflow doc? | route to Admin (add `adminRouting` fallback team or approver-only routing) |
 | Q2 | S1: does "goes to the team's default assignee" mean auto-assignment or fallback display? | auto-assign `team.defaultAssignee` if active, else leave unassigned |
 | Q3 | Build the Guide's Help page (5 starter articles) though it's absent from the Phase 4 page list? | include as a static page, exclude from redesign |
-| Q4 | Fix the SLA defaults (URGENT 120→240, LOW 4320→7200) to match the Guide? | yes, update seed + defaults |
+| Q4 | Fix the SLA defaults (URGENT 120→240, LOW 4320→7200) to match the Guide? | yes, update seed + defaults — **done (P3)** |
 | Q5 | A6: signed expiring single-use approval links — build now (in checklist) or defer with email-button stub? | build: `GET /approvals/:id/link` (confirm page) + `POST /approvals/:id/link` (decide), HMAC-signed, 15-min TTL, single use |
 | Q6 | W1 "warning" for 7-day waiting auto-close — notify how far ahead? | warning at day 5 (configurable) |
-| Q7 | Admin dashboard aggregations (tickets/day, SLA-met %, backlog by age, avg rating) — build new `/dashboard/stats` aggregation endpoint? | yes |
+| Q7 | Admin dashboard aggregations (tickets/day, SLA-met %, backlog by age, avg rating) — build new `/dashboard/stats` aggregation endpoint? | yes — **done (P4)** |
 | Q8 | Teams alerts: single global webhook (current) vs per-team webhooks (doc says team channel)? | per-team webhook field on `Team` doc |
-| Q9 | Keep priority label "Urgent" (code) vs "Critical" (Guide) in UI? | UI label "Critical", enum stays `URGENT` |
+| Q9 | Keep priority label "Urgent" (code) vs "Critical" (Guide) in UI? | UI label "Critical", enum stays `URGENT` — **done (P4)** (`PriorityBadge`) |
 
 ---
 
+**Decisions resolved in later phases:** Q4 (defaults fixed + admin SLA editor) · Q7 (`/dashboard/stats` built) · Q2 (approve auto-assigns the team's active default assignee) · Q9 (UI shows "Critical", enum stays `URGENT`).
+**Still open:** Q1 (no-team routing), Q3 (Help page), Q5 (signed approval links), Q6 (W1 warning lead time), Q8 (per-team Teams webhooks).
+
 **Files changed (Phase 1):** `PHASE-1-AUDIT.md` (this report) — no code changes, per read-only constraint.
-**How to run/test:** none for Phase 1; next phase adds failing tests first.
+**Status re-marks (2026-12-17):** A2, C9, S1, W6, R5, SLA-values row, admin-dashboard row, B1–B8, C-Q1, C-Q5, decisions Q2/Q4/Q7/Q9 updated to reflect Phases 2–4 (detail in `PROJECT-RECORD.md`).
+**How to run/test:** `node --import tsx --test helpdesk_be/test/*.test.ts` (security + SLA-resume proofs); both `tsc --noEmit` projects clean.
 **Ready for next.**

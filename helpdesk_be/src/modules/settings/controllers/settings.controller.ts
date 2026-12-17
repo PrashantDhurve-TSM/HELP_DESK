@@ -35,6 +35,12 @@ export class SettingsController {
     return this.settings.updateOffices(body);
   }
 
+  @Delete('offices/:name')
+  @RequirePermissions(Permission.SETTINGS_MANAGE)
+  removeOffice(@Param('name', new ZodValidationPipe(officeNameSchema)) name: string) {
+    return this.settings.removeOffice(name);
+  }
+
   @Post('offices/:name/holidays')
   @RequirePermissions(Permission.SETTINGS_MANAGE)
   addHoliday(

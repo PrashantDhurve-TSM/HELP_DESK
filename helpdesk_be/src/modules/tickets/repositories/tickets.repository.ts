@@ -35,6 +35,15 @@ export class TicketsRepository extends BaseRepository<Ticket> {
     return tickets;
   }
 
+  // Q6/W1: stamp that the pre-auto-close warning has been sent.
+  async setAutoCloseWarnAt(ticketId: string): Promise<boolean> {
+    const result = await this.model.updateOne(
+      { _id: ticketId, autoCloseWarnAt: null },
+      { $set: { autoCloseWarnAt: new Date() } },
+    ).exec();
+    return result.acknowledged && result.modifiedCount === 1;
+  }
+
   async updateWithVersion(
     id: string,
     version: number,
@@ -45,5 +54,11 @@ export class TicketsRepository extends BaseRepository<Ticket> {
       { ...update, $inc: { version: 1 } },
       { new: true, runValidators: true },
     ).lean<Ticket>().exec();
+  }
+
+  // Raw aggregation pipeline for the dashboard (Q7): the service shapes the
+  // pipeline, the repository just exposes the engine.
+  async aggregate(pipeline: unknown[]): Promise<Record<string, unknown>[]> {
+    return this.model.aggregate(pipeline as never) as unknown as Promise<Record<string, unknown>[]>;
   }
 }

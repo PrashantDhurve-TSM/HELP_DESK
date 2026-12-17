@@ -22,6 +22,14 @@ export class DashboardController {
     return this.dashboard.metrics(user);
   }
 
+  // Q7: the Guide's dashboard aggregations — tickets/day, SLA-met %, backlog
+  // by age, average rating. Scoped to the caller like the rest of the module.
+  @Get('stats')
+  @RequirePermissions(Permission.DASHBOARD_TEAM)
+  stats(@CurrentUser() user: AuthenticatedUser) {
+    return this.dashboard.stats(user);
+  }
+
   @Get('export')
   @RequirePermissions(Permission.DASHBOARD_TEAM)
   async exportCsv(@CurrentUser() user: AuthenticatedUser, @Res({ passthrough: true }) response: Response) {

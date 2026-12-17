@@ -14,6 +14,10 @@ export class Team {
   @Prop({ type: [{ type: String, ref: 'User' }], default: [] })
   members!: string[];
 
+  // Q8: per-team Teams channel; falls back to the global webhook.
+  @Prop({ type: String })
+  webhookUrl?: string;
+
   @Prop({ default: true, type: Boolean })
   isActive!: boolean;
 }

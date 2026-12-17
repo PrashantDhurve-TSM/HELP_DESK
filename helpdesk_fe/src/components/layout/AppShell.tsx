@@ -12,6 +12,7 @@ import {
   Settings,
   ShieldCheck,
   Tags,
+  ChevronRight,
   TicketPlus,
   Tickets,
   UserRound,
@@ -21,7 +22,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { usePermission } from '../../hooks/usePermission'
 import { navigation } from '../../constants/navigation'
@@ -51,6 +52,7 @@ export function AppShell() {
   const { user, signOut } = useAuth()
   const can = usePermission
   const navigate = useNavigate()
+  const location = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
@@ -104,9 +106,14 @@ export function AppShell() {
     .join('')
     .toUpperCase()
 
+  // Breadcrumb for the top bar: the deepest visible nav item that owns this path.
+  const activeNav = [...visibleNav].reverse().find(
+    (item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`),
+  ) ?? visibleNav[0]
+
   return (
     <div
-      className="min-h-screen bg-[#F6F6FB] text-[#1A1730]"
+      className="min-h-dvh bg-[#F6F6FB] text-[#1A1730] md:flex"
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           setNotificationsOpen(false)
@@ -115,23 +122,26 @@ export function AppShell() {
       }}
     >
       <aside
-        className={`fixed inset-y-0 left-0 z-30 hidden flex-col bg-[#15132B] p-3 text-white shadow-[8px_0_24px_rgba(26,23,48,.12)] transition-[width] duration-200 md:flex ${
-          collapsed ? 'w-18.5' : 'w-57'
+        className={`sticky top-0 z-30 hidden h-dvh flex-col overflow-hidden bg-linear-to-b from-[#221E4B] via-[#15132B] to-[#131126] p-3 text-white transition-[width] duration-200 md:flex ${
+          collapsed ? 'w-20' : 'w-60'
         }`}
       >
+        {/* Lit, not flat: a soft violet glow behind the panel */}
+        <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 size-64 -translate-x-1/2 rounded-full bg-[#6D28D9]/30 blur-3xl" />
+
         <Link
           to="/home"
-          className={`mb-3 flex h-11 items-center gap-3 rounded-xl px-2.5 font-bold transition hover:bg-white/5 ${
+          className={`relative mb-4 flex h-11 items-center gap-3 rounded-xl px-2.5 font-bold transition hover:bg-white/5 ${
             collapsed ? 'justify-center px-0' : ''
           }`}
         >
-          <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-[#6D28D9] font-extrabold text-white">
+          <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-linear-to-br from-[#8B5CF6] to-[#5B21B6] font-extrabold text-white shadow-[0_8px_18px_-6px_rgba(109,40,217,.9)]">
             H
           </span>
           {!collapsed && <span className="text-sm font-extrabold tracking-tight text-white">Helpdesk</span>}
         </Link>
 
-        <nav className="grid gap-1 overflow-y-auto">
+        <nav className="relative grid gap-1.5 overflow-y-auto" aria-label="Primary">
           {visibleNav.map((item) => {
             const Icon = icons[item.to] ?? Tickets
             return (
@@ -140,31 +150,42 @@ export function AppShell() {
                 to={item.to}
                 title={collapsed ? item.label : undefined}
                 className={({ isActive }) =>
-                  `flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition ${
+                  `group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition ${
                     collapsed ? 'justify-center px-0' : ''
                   } ${
                     isActive
-                      ? 'bg-[#6D28D9] text-white'
-                      : 'text-[#C9C5D8] hover:bg-white/10 hover:text-white'
+                      ? 'bg-linear-to-r from-[#6D28D9] to-[#8B5CF6] text-white shadow-[0_10px_22px_-10px_rgba(109,40,217,.9)]'
+                      : 'text-[#C9C5D8] hover:bg-white/[.07] hover:text-white'
                   }`
                 }
               >
-                <Icon size={19} className="shrink-0" />
-                <span className={collapsed ? 'sr-only' : 'truncate'}>{item.label}</span>
+                {({ isActive }) => (
+                  <>
+                    <span
+                      className={`grid size-8 shrink-0 place-items-center rounded-lg transition ${
+                        isActive ? 'bg-white/15 text-white' : 'bg-white/[.06] text-[#B9B3D0] group-hover:text-white'
+                      }`}
+                    >
+                      <Icon size={18} />
+                    </span>
+                    <span className={collapsed ? 'sr-only' : 'truncate'}>{item.label}</span>
+                  </>
+                )}
               </NavLink>
             )
           })}
         </nav>
 
-        <div className="mt-auto grid gap-1.5 border-t border-white/10 pt-3">
+        <div className="relative mt-auto grid gap-1.5 pt-3">
+          <div aria-hidden className="absolute inset-x-2 top-0 h-px bg-linear-to-r from-transparent via-white/15 to-transparent" />
           <Link
             to="/profile"
-            className={`flex items-center gap-3 rounded-xl p-2 transition hover:bg-white/10 ${
+            className={`flex items-center gap-3 rounded-2xl bg-white/[.06] p-2 ring-1 ring-white/10 transition hover:bg-white/10 ${
               collapsed ? 'justify-center' : ''
             }`}
             title={collapsed ? user?.name : undefined}
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-xs font-extrabold text-[#5B21B6]">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#F3EEFF] to-[#DDD6FE] text-xs font-extrabold text-[#5B21B6] ring-2 ring-[#6D28D9]/50">
               {initials}
             </span>
             {!collapsed && (
@@ -204,10 +225,11 @@ export function AppShell() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-40 flex md:hidden">
           <div className="fixed inset-0 bg-[#15132B]/55" onClick={() => setMobileMenuOpen(false)} />
-          <aside className="relative z-10 flex w-72 max-w-[82vw] flex-col bg-[#15132B] p-4 text-white shadow-2xl">
-            <div className="mb-4 flex items-center justify-between">
+          <aside className="relative z-10 flex w-72 max-w-[82vw] flex-col overflow-hidden bg-linear-to-b from-[#221E4B] via-[#15132B] to-[#131126] p-4 text-white shadow-2xl">
+            <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 size-56 -translate-x-1/2 rounded-full bg-[#6D28D9]/30 blur-3xl" />
+            <div className="relative mb-4 flex items-center justify-between">
               <Link to="/home" className="flex items-center gap-3" onClick={() => setMobileMenuOpen(false)}>
-                <span className="grid size-9 place-items-center rounded-[10px] bg-[#6D28D9] font-extrabold text-white">
+                <span className="grid size-9 place-items-center rounded-[10px] bg-linear-to-br from-[#8B5CF6] to-[#5B21B6] font-extrabold text-white shadow-[0_8px_18px_-6px_rgba(109,40,217,.9)]">
                   H
                 </span>
                 <strong className="text-sm font-extrabold">Helpdesk</strong>
@@ -231,7 +253,9 @@ export function AppShell() {
                     onClick={() => setMobileMenuOpen(false)}
                     className={({ isActive }) =>
                       `flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition ${
-                        isActive ? 'bg-[#6D28D9] text-white' : 'text-[#C9C5D8] hover:bg-white/10 hover:text-white'
+                        isActive
+                          ? 'bg-linear-to-r from-[#6D28D9] to-[#8B5CF6] text-white shadow-[0_10px_22px_-10px_rgba(109,40,217,.9)]'
+                          : 'text-[#C9C5D8] hover:bg-white/[.07] hover:text-white'
                       }`
                     }
                   >
@@ -258,25 +282,40 @@ export function AppShell() {
         </div>
       )}
 
-      <div className={`transition-[margin] duration-200 ${collapsed ? 'md:ml-18.5' : 'md:ml-57'}`}>
-        <header className="sticky top-0 z-40 flex min-h-16 items-center justify-between border-b border-[#ECEAF4] bg-white/90 px-4 backdrop-blur-xl md:px-8">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              aria-label="Open menu"
-              onClick={() => setMobileMenuOpen(true)}
-              className="grid size-9 place-items-center rounded-xl border border-[#ECEAF4] bg-white text-[#1A1730] hover:bg-[#F3EEFF] md:hidden"
-            >
-              <Menu size={18} />
-            </button>
-            <Link to="/home" className="flex items-center gap-2.5 md:hidden">
-              <span className="grid size-8 place-items-center rounded-[10px] bg-[#6D28D9] text-xs font-extrabold text-white">
-                H
-              </span>
-              <strong className="text-sm font-extrabold text-[#1A1730]">Helpdesk</strong>
-            </Link>
-            <strong className="hidden text-sm font-bold text-[#1A1730] md:block">Helpdesk Portal</strong>
-          </div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-40 border-b border-[#ECEAF4] bg-white/80 backdrop-blur-xl">
+          <div className="flex min-h-16 items-center justify-between gap-4 px-4 md:px-8">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                aria-label="Open menu"
+                onClick={() => setMobileMenuOpen(true)}
+                className="grid size-9 place-items-center rounded-xl border border-[#ECEAF4] bg-white text-[#1A1730] hover:bg-[#F3EEFF] md:hidden"
+              >
+                <Menu size={18} />
+              </button>
+              <Link to="/home" className="flex items-center gap-2.5 md:hidden">
+                <span className="grid size-8 place-items-center rounded-[10px] bg-[#6D28D9] text-xs font-extrabold text-white">
+                  H
+                </span>
+                <strong className="text-sm font-extrabold text-[#1A1730]">Helpdesk</strong>
+              </Link>
+              {/* Desktop: brand mark + where you are */}
+              <div className="hidden items-center gap-2.5 md:flex">
+                <Link
+                  to="/home"
+                  aria-label="Helpdesk home"
+                  className="grid size-9 place-items-center rounded-[11px] bg-linear-to-br from-[#3B1585] to-[#6D28D9] text-sm font-extrabold text-white shadow-[0_8px_18px_-8px_rgba(109,40,217,.7)]"
+                >
+                  H
+                </Link>
+                <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm">
+                  <span className="font-bold text-[#8B91A7]">Helpdesk</span>
+                  <ChevronRight size={14} className="text-[#B9B3D0]" aria-hidden />
+                  <strong className="font-extrabold tracking-tight text-[#1A1730]">{activeNav?.label ?? 'Home'}</strong>
+                </nav>
+              </div>
+            </div>
 
           <div className="flex items-center gap-3">
             <div className="relative z-40" ref={notificationsContainerRef}>
@@ -432,10 +471,19 @@ export function AppShell() {
                 </div>
               )}
             </div>
-            <Link to="/profile" className="hidden text-sm font-medium text-[#5B6481] hover:text-[#1A1730] sm:block">
-              {user?.name}
+            <Link
+              to="/profile"
+              className="hidden items-center gap-2 rounded-full border border-[#ECEAF4] bg-white py-1.5 pl-1.5 pr-3.5 shadow-[0_6px_16px_-10px_rgba(26,23,48,.3)] transition hover:border-[#DDD3FA] hover:bg-[#F7F4FF] sm:flex"
+            >
+              <span className="grid size-7 place-items-center rounded-full bg-linear-to-br from-[#3B1585] to-[#6D28D9] text-[11px] font-extrabold text-white">
+                {initials}
+              </span>
+              <span className="text-sm font-bold text-[#1A1730]">{user?.name}</span>
             </Link>
+            </div>
           </div>
+          {/* Signature accent hairline under the bar */}
+          {/* <div aria-hidden className="h-px bg-linear-to-r from-transparent via-[#6D28D9]/40 to-transparent" /> */}
         </header>
 
         <main className="pb-24 md:pb-6">
@@ -443,25 +491,7 @@ export function AppShell() {
         </main>
       </div>
 
-      <nav className="fixed inset-x-3 bottom-3 z-30 flex h-16 items-center justify-around rounded-[20px] bg-[#15132B] px-2 shadow-[0_20px_55px_rgba(26,23,48,.22)] md:hidden">
-        {visibleNav.slice(0, 5).map((item) => {
-          const Icon = icons[item.to] ?? Tickets
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `grid size-11 place-items-center rounded-[14px] ${
-                  isActive ? 'bg-[#6D28D9] text-white' : 'text-[#C9C5D8]'
-                }`
-              }
-              aria-label={item.label}
-            >
-              <Icon size={20} />
-            </NavLink>
-          )
-        })}
-      </nav>
+     
     </div>
   )
 }

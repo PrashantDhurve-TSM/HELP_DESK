@@ -106,7 +106,7 @@ async function seed(): Promise<void> {
   await settings.updateSla({
     slaRules: [
       { priority: Priority.LOW, firstReplyMinutes: 1440, solveMinutes: 7200 },
-      { priority: Priority.MEDIUM, firstReplyMinutes: 480, solveMinutes: 1440 },
+      { priority: Priority.MEDIUM, firstReplyMinutes: 480, solveMinutes: 4320 },
       { priority: Priority.HIGH, firstReplyMinutes: 120, solveMinutes: 480 },
       { priority: Priority.URGENT, firstReplyMinutes: 30, solveMinutes: 240 },
     ],

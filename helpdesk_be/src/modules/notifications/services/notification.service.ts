@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { NotificationType } from '@helpdesk/shared';
 import { UsersRepository } from '../../users/repositories/users.repository.js';
+import { TeamsRepository } from '../../teams/repositories/teams.repository.js';
 import { EmailAdapter } from '../adapters/email.adapter.js';
 import { TeamsAdapter } from '../adapters/teams.adapter.js';
 import { NotificationsRepository } from '../repositories/notifications.repository.js';
@@ -12,11 +13,22 @@ export class NotificationService {
   constructor(
     private readonly notifications: NotificationsRepository,
     private readonly users: UsersRepository,
+    private readonly teams: TeamsRepository,
     private readonly email: EmailAdapter,
-    private readonly teams: TeamsAdapter,
+    private readonly teamsAdapter: TeamsAdapter,
   ) {}
 
-  async notify(recipientId: string, type: NotificationType, ticketId: string, message: string): Promise<void> {
+  // teamId (when supplied) routes the Teams post to that team's channel
+  // webhook instead of the global one (Q8); linkToken stores the Q5
+  // single-use approval token on the notification document.
+  async notify(
+    recipientId: string,
+    type: NotificationType,
+    ticketId: string | undefined,
+    message: string,
+    teamId?: string,
+    linkToken?: string,
+  ): Promise<void> {
     const notification = await this.notifications.create({
       recipient: recipientId,
       type,
@@ -24,14 +36,16 @@ export class NotificationService {
       message,
       isRead: false,
       channelStatus: [{ channel: 'in-app', status: 'sent', attempts: 1 }],
+      ...(linkToken ? { linkToken } : {}),
     });
     const recipient = await this.users.findById(recipientId);
-    if (!recipient) {
+    if (!recipient || !recipient.isActive) {
       return;
     }
+    const team = teamId ? await this.teams.findById(teamId) : null;
     await Promise.all([
       this.sendWithRetry('email', () => this.email.send(recipient.email, type, message), notification._id.toString()),
-      this.sendWithRetry('teams', () => this.teams.send(message), notification._id.toString()),
+      this.sendWithRetry('teams', () => this.teamsAdapter.send(message, team?.webhookUrl), notification._id.toString()),
     ]);
   }
 

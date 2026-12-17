@@ -58,6 +58,19 @@ const columns: Column<TicketView>[] = [
     render: (t) => <SlaBadge state={t.slaState as SlaStateT | undefined} paused={isPaused(t)} />,
   },
   {
+    // R5: surface the reopen count to TLs in the queue views.
+    key: 'reopens',
+    header: 'Reopens',
+    render: (t) =>
+      t.reopenCount > 0 ? (
+        <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-extrabold tabular-nums text-brand" title={`${t.reopenCount} reopen(s)`}>
+          ×{t.reopenCount}
+        </span>
+      ) : (
+        <span className="text-xs text-ink-faint">—</span>
+      ),
+  },
+  {
     key: 'assignee',
     header: 'Assignee',
     render: (t) => <span className="text-sm text-ink-soft">{t.assignee ?? 'Unassigned'}</span>,

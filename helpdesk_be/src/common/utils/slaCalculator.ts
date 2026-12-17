@@ -55,6 +55,38 @@ export function calculateSlaState(dueAt: Date, now = new Date(), dueSoonPercent 
   return dueAt.getTime() - now.getTime() <= dueSoonMs ? SlaState.DUE_SOON : SlaState.ON_TRACK;
 }
 
+// C-Q1: pause/resume SLA math, shared by the agent-resume and employee-answer
+// paths so the due-date shift logic lives in exactly one place.
+export function pauseResumeUpdate(
+  ticket: {
+    pausedAt?: Date;
+    pausedTotalMs: number;
+    firstReplyDueAt?: Date;
+    solveDueAt?: Date;
+  },
+  now = new Date(),
+): {
+  pauseMs: number;
+  updates: {
+    pausedAt: undefined;
+    pausedTotalMs: number;
+    firstReplyDueAt?: Date;
+    solveDueAt?: Date;
+  };
+} {
+  const pauseMs = ticket.pausedAt ? now.getTime() - ticket.pausedAt.getTime() : 0;
+  const shift = (value?: Date): Date | undefined => (value ? new Date(value.getTime() + pauseMs) : undefined);
+  return {
+    pauseMs,
+    updates: {
+      pausedAt: undefined,
+      pausedTotalMs: ticket.pausedTotalMs + pauseMs,
+      firstReplyDueAt: shift(ticket.firstReplyDueAt),
+      solveDueAt: shift(ticket.solveDueAt),
+    },
+  };
+}
+
 function parseTime(value: string): number {
   const [hours, minutes] = value.split(':').map(Number);
   return hours * 60 + minutes;

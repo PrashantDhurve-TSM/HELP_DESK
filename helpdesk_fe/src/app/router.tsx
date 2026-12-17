@@ -16,21 +16,30 @@ import { TicketsPage } from '../views/pages/TicketsPage'
 import { NewRequestPage } from '../views/pages/NewRequestPage'
 import { TicketDetailPage } from '../views/pages/TicketDetailPage'
 import { ApprovalsPage } from '../views/pages/ApprovalsPage'
+import { ApprovalLinkPage } from '../views/pages/ApprovalLinkPage'
+import { HelpPage } from '../views/pages/HelpPage'
 import { TeamQueuePage } from '../views/pages/TeamQueuePage'
 import { QueuePage } from '../views/pages/QueuePage'
 import { NotificationsPage } from '../views/pages/NotificationsPage'
-import { DashboardPage } from '../views/pages/DashboardPage'
 import { AllTicketsPage } from '../views/pages/AllTicketsPage'
 import { ReportsPage } from '../views/pages/ReportsPage'
 import { HomePage } from '../views/pages/HomePage'
+import { RouteErrorPage } from '../views/pages/RouteErrorPage'
 
 export const router = createBrowserRouter([
   {
     path: '/login',
     element: <LoginPage />,
   },
+  // Q5: the signed approval link works without a logged-in session — the
+  // 15-minute JWT is the credential, so this route sits outside AuthGate.
+  {
+    path: '/approvals/link',
+    element: <ApprovalLinkPage />,
+  },
   {
     element: <AuthGate />,
+    errorElement: <RouteErrorPage />,
     children: [
       {
         element: <AppShell />,
@@ -71,7 +80,11 @@ export const router = createBrowserRouter([
           },
           {
             element: <RequirePermission permission={Permission.DASHBOARD_TEAM} />,
-            children: [{ path: 'dashboard', element: <DashboardPage /> }],
+            children: [
+              // Dashboard merged into Home (one source of truth); keep the old
+              // URL working as a redirect for existing links/bookmarks.
+              { path: 'dashboard', element: <Navigate to="/home" replace /> },
+            ],
           },
           {
             element: <RequirePermission permission={Permission.TICKET_READ_ALL} />,
@@ -82,6 +95,7 @@ export const router = createBrowserRouter([
             children: [{ path: 'reports', element: <ReportsPage /> }],
           },
           { path: 'forbidden', element: <ForbiddenPage /> },
+          { path: 'help', element: <HelpPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

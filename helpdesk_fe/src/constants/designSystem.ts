@@ -39,6 +39,15 @@ export const prioritySwatches: Record<Priority, Swatch> = {
   [Priority.URGENT]: { bg: '#FDE8E9', fg: '#B4232A', dot: '#DC2626' },
 }
 
+// Role families so the users table badges pull from the one colour source.
+export const roleSwatches: Record<string, Swatch> = {
+  EMPLOYEE: { bg: '#ECEFF6', fg: '#4C5573', dot: '#8A93AD' },
+  AGENT: { bg: '#E0F2FA', fg: '#05658F', dot: '#0284C7' },
+  TEAM_LEAD: { bg: '#F3EEFF', fg: '#6D28D9', dot: '#6D28D9' },
+  ADMIN: { bg: '#FDE8E9', fg: '#B4232A', dot: '#DC2626' },
+  SYSTEM: { bg: '#ECEFF6', fg: '#4C5573', dot: '#8A93AD' },
+}
+
 export const brand = {
   violet: '#6D28D9',
   violetHover: '#5B21B6',

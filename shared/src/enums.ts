@@ -80,6 +80,10 @@ export enum NotificationType {
   REOPENED = 'REOPENED',
   SLA_DUE_SOON = 'SLA_DUE_SOON',
   SLA_LATE = 'SLA_LATE',
+  // Q6/W1: a waiting ticket is about to auto-close.
+  AUTO_CLOSE_WARNING = 'AUTO_CLOSE_WARNING',
+  // C5/C6: routing broke and an admin must fix the config.
+  ADMIN_ALERT = 'ADMIN_ALERT',
 }
 
 export enum ResolutionReason {

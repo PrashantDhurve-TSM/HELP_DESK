@@ -5,6 +5,7 @@ import { SettingsModule } from '../settings/settings.module.js';
 import { TeamsModule } from '../teams/teams.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { NotificationsModule } from '../notifications/notifications.module.js';
+import { ApprovalLinkModule } from '../approvals/approval-link.module.js';
 import { TicketsController } from './controllers/tickets.controller.js';
 import { CounterRepository } from './repositories/counter.repository.js';
 import { TicketEventsRepository } from './repositories/ticket-events.repository.js';
@@ -28,6 +29,7 @@ import { TicketActionsController } from './controllers/ticket-actions.controller
     TeamsModule,
     UsersModule,
     NotificationsModule,
+    ApprovalLinkModule,
   ],
   controllers: [TicketsController, TicketActionsController],
   providers: [TicketsRepository, TicketEventsRepository, CounterRepository, TicketsService, TicketWorkflowService],

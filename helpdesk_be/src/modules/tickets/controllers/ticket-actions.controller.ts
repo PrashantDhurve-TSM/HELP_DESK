@@ -30,9 +30,9 @@ export class TicketActionsController {
   approve(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id', new ZodValidationPipe(objectIdSchema)) id: string,
-    @Body(new ZodValidationPipe(approvalSchema)) body: { comment?: string },
+    @Body(new ZodValidationPipe(approvalSchema)) body: { comment?: string; agentId?: string },
   ) {
-    return this.workflow.approve(user, id, body.comment);
+    return this.workflow.approve(user, id, body.comment, body.agentId);
   }
 
   @Post('reject')

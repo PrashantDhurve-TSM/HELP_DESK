@@ -20,6 +20,9 @@ const environmentSchema = z.object({
   SMTP_PASSWORD: z.string().optional(),
   SMTP_FROM: z.string().optional(),
   TEAMS_WEBHOOK_URL: z.string().url().optional(),
+  // Q5: base URL used to build signed approval links (defaults to the dev
+  // client origin so the links work in the local setup).
+  APP_BASE_URL: z.string().url().default('http://localhost:5173'),
 });
 
 export type Environment = z.infer<typeof environmentSchema>;
